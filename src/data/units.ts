@@ -1,4 +1,4 @@
-import type { UnitDef } from './types'; import { UNITS2, UPGRADES } from './modern';
+import type { UnitDef } from './types'; import { UNITS2, UPGRADES } from './modern'; import { UNITS3, UPGRADES2 } from './beyond';
 export const ABIL: Record<string, { name: string; text: string }> = {
   scout: { name: 'Trailblazer', text: 'Sees two provinces away and finds discoveries. Avoids battle.' },
   antimount: { name: 'Brace', text: '+60% attack and +30% defense against mounted units.' },
@@ -61,13 +61,13 @@ export const UNITS: UnitDef[] = [
   u({ id: 'cog', name: 'War Cog', cls: 'naval', age: 3, tech: 'cogs', bld: 'harbor', atk: 36, def: 25, hp: 180, speed: 1.7, range: 2, morale: 78, cost: { wood: 300, ore: 60, gold: 60 }, upkeep: { gold: 3.6, food: 2 }, time: 21, abil: ['ship', 'volley'], text: 'A castle that learned to float.', look: { ship: 'cog' } }),
   u({ id: 'royalguard', name: 'Royal Guard', cls: 'melee', age: 3, tech: 'household', bld: 'castle', atk: 38, def: 34, hp: 170, speed: 1.05, range: 0, morale: 98, cost: { food: 180, ore: 130, gold: 180 }, upkeep: { gold: 5, food: 2 }, time: 25, abil: ['shield', 'pierce', 'unbreak'], text: 'Chosen for skill, kept for loyalty.', look: { arm: 'halberd', armor: 5, helm: 6, cloak: true }, elite: true }),
   u({ id: 'surgeon', name: 'Field Surgeon', cls: 'support', age: 3, tech: 'surgery', bld: 'barracks', atk: 4, def: 14, hp: 95, speed: 1.05, range: 0, morale: 85, cost: { food: 90, gold: 130 }, upkeep: { gold: 3, food: 1.5 }, time: 17, abil: ['mend', 'inspire'], text: 'Has seen worse. Says so to everyone.', look: { arm: 'staff', armor: 1, helm: 4, cloak: true } }),
-  ...UNITS2,
+  ...UNITS2, ...UNITS3,
 ];
-for (const x of UNITS) if (UPGRADES[x.id]) x.up = UPGRADES[x.id];
+for (const x of UNITS) { const n = UPGRADES[x.id] || UPGRADES2[x.id]; if (n) x.up = n; }
 export const UNIT: Record<string, UnitDef> = Object.fromEntries(UNITS.map(x => [x.id, x]));
 export const CLS_NAME: Record<string, string> = { melee: 'Infantry', spear: 'Spear line', ranged: 'Ranged', mounted: 'Mounted', siege: 'Siege', support: 'Support', recon: 'Recon', naval: 'Naval', air: 'Air' };
 /** Classes keep their place in an army, but not their name: spears become anti-tank teams, cavalry becomes armor. */
 export const clsName = (c: string, age = 0) => age >= 7 && c === 'mounted' ? 'Armor' : age >= 6 && c === 'spear' ? 'Anti-armor' : age >= 6 && c === 'ranged' ? 'Fire support' : age >= 4 && c === 'siege' ? 'Artillery' : age >= 4 && c === 'spear' ? 'Pikes and bayonets' : CLS_NAME[c];
 export const RANKS = ['Recruit', 'Trained', 'Experienced', 'Veteran', 'Elite', 'Legendary'];
 export const RANK_XP = [0, 30, 80, 170, 320, 600];
-export const EQUIP_TIERS = ['Basic', 'Standard', 'Improved', 'Advanced', 'Elite', 'Industrial', 'Mechanized', 'Digital'];
+export const EQUIP_TIERS = ['Basic', 'Standard', 'Improved', 'Advanced', 'Elite', 'Industrial', 'Mechanized', 'Digital', 'Powered', 'Void'];

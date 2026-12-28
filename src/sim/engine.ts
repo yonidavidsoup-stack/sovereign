@@ -8,7 +8,7 @@ export function newCiv(g: Game, kind: Civ['kind'], cap: number, name: string, ag
   if (g.s.civs.some(x => x.color === c.color && x.kind !== 'minor')) c.color = CULTURES.map(x => x.color).find(k => !g.s.civs.some(x => x.color === k)) || c.color; c.ambition = AMB[c.personality]; g.s.civs.push(c); g.cc[id] = { mods: {}, inc: {}, why: {}, provs: [], cities: [], armies: [], power: 0, vis: new Uint8Array(g.geo.provs.length), score: 0, happy: 0, pop: 0, routes: 0, units: 0 }; g.dirty = true; return c;
 }
 /** Extra buildings a capital begins with when a campaign starts in a later age. */
-const START_B = ['walls', 'library', 'mine', 'house', 'aqueduct', 'university', 'bank', 'theater', 'printing', 'foundry', 'tradingco', 'plantation', 'factory', 'station', 'school', 'powerstation', 'apartments', 'hospital', 'tankworks', 'airfield', 'lab', 'apartments', 'broadcast'];
+const START_B = ['walls', 'library', 'mine', 'house', 'aqueduct', 'university', 'bank', 'theater', 'printing', 'foundry', 'tradingco', 'plantation', 'factory', 'station', 'school', 'powerstation', 'apartments', 'hospital', 'tankworks', 'airfield', 'lab', 'apartments', 'broadcast', 'datacenter', 'skyscraper', 'roboworks', 'aicenter', 'vertifarm', 'droneport', 'fusionplant', 'arcology', 'spaceport', 'orbitalrelay', 'biodome', 'asteroidworks'];
 /** Neighboring land, a second city (a third in the gunpowder ages) and some development. */
 function realm(g: Game, c: Civ, p: number, syl: [string[], string[]], age: number) {
   const P = g.geo.provs, free = (n: number) => P[n].land && g.s.provs[n].o < 0 && !g.geo.starts.includes(n) && !g.geo.villages.includes(n); const take = (n: number) => { if (free(n)) { g.setOwner(n, c.id); g.s.provs[n].site = null; g.s.provs[n].dev = Math.min(3, age - 1); } };

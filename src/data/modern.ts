@@ -4,7 +4,7 @@ import type { TechDef, UnitDef, BuildingDef, Branch, Mods, UnitCls, UnitLook, Co
 const pow = (b: number) => (a: number) => Math.pow(b, a - 3); export const C = pow(1.28), P = pow(1.5), K = pow(1.5), UP = pow(1.4);
 const nice = (v: number) => { const m = Math.pow(10, Math.max(0, Math.floor(Math.log10(Math.max(1, v))) - 1)); return Math.round(v / m) * m; };
 
-const t = (id: string, name: string, branch: Branch, age: number, r: number, pre: string, art: string, text: string, mods?: Mods): TechDef => ({ id, name, branch, age, cost: nice(2500 * r * K(age)), pre: pre.split(' '), art, text, mods });
+export const t = (id: string, name: string, branch: Branch, age: number, r: number, pre: string, art: string, text: string, mods?: Mods): TechDef => ({ id, name, branch, age, cost: nice(2500 * r * K(age)), pre: pre.split(' '), art, text, mods });
 export const TECHS2: TechDef[] = [
   // ---------------- RENAISSANCE
   t('gunpowder', 'Gunpowder', 'military', 4, 1, 'alchemy', 'u:arquebusier', 'A loud idea. Opens the Arquebusier.', { atk_siege: .1 }),
@@ -124,7 +124,7 @@ export const TECHS2: TechDef[] = [
   t('accords', 'World Accords', 'diplomacy', 10, 1, 'earlywarning', 'p:handshake', 'Very long meetings that quietly save the world.', { diplo: 15, tradeSlots: 1 }),
 ];
 
-const u = (id: string, name: string, cls: UnitCls, age: number, tech: string, bld: string | undefined, s: [number, number, number], speed: number, range: number, morale: number, c: [number, number, number, number], time: number, abil: string, up: string, text: string, look: UnitLook, elite = false): UnitDef => {
+export const u = (id: string, name: string, cls: UnitCls, age: number, tech: string, bld: string | undefined, s: [number, number, number], speed: number, range: number, morale: number, c: [number, number, number, number], time: number, abil: string, up: string, text: string, look: UnitLook, elite = false): UnitDef => {
   const cost: Cost = {}; (['food', 'ore', 'gold', 'wood'] as const).forEach((k, i) => { if (c[i]) cost[k] = nice(c[i] * P(age)); }); const f = C(age), w = (c[0] + c[1] * 1.4 + c[2] + c[3] * .7);
   return { id, name, cls, age, tech, bld, atk: Math.round(s[0] * f), def: Math.round(s[1] * f), hp: Math.round(s[2] * f), speed, range, morale, cost, upkeep: { gold: +(w / 85 * UP(age)).toFixed(1), food: +(c[0] / 70 * UP(age)).toFixed(1) }, time, abil: abil ? abil.split(' ') : [], up: up || undefined, text, look, elite: elite || undefined };
 };
@@ -212,7 +212,7 @@ export const UPGRADES: Record<string, string> = { manatarms: 'landsknecht', halb
 
 const Y_AGE = pow(1.13);
 type Y = Partial<Record<'gold' | 'food' | 'wood' | 'stone' | 'ore' | 'research' | 'culture', number>>;
-const b = (id: string, name: string, cat: string, age: number, tech: string, c: Cost, time: number, jobs: number, y: Y, text: string, x: Partial<BuildingDef> = {}): BuildingDef => { const s = (o: Record<string, number>, f: number) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, f < 0 ? v : nice(v * f)])); return { id, name, cat, age, tech, cost: s(c as any, P(age) * .85), time, jobs, max: 1, yields: Object.keys(y).length ? s(y as any, Y_AGE(age)) : undefined, text, ...x }; };
+export const b = (id: string, name: string, cat: string, age: number, tech: string, c: Cost, time: number, jobs: number, y: Y, text: string, x: Partial<BuildingDef> = {}): BuildingDef => { const s = (o: Record<string, number>, f: number) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, f < 0 ? v : nice(v * f)])); return { id, name, cat, age, tech, cost: s(c as any, P(age) * .85), time, jobs, max: 1, yields: Object.keys(y).length ? s(y as any, Y_AGE(age)) : undefined, text, ...x }; };
 export const BUILDINGS2: BuildingDef[] = [
   b('printing', 'Printing House', 'Knowledge', 4, 'printing', { wood: 450, stone: 350, gold: 300 }, 26, 2, { research: 40 }, 'Ink on every finger. Research, by the ream.', { likes: ['university', 'library'] }),
   b('theater', 'Grand Theater', 'Culture', 4, 'perspective', { stone: 600, wood: 350, gold: 250 }, 28, 2, { culture: 14, gold: 8 }, 'Tragedy at two, comedy at eight.', { happy: 6, likes: ['arena', 'house'] }),

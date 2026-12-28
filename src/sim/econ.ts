@@ -10,7 +10,7 @@ const BULK: Record<string, number[]> = { gold: [.9, .6, .45, .42], wood: [1.15, 
 /** From the Renaissance on, every income (and what people eat) grows with the age, in step with prices. */
 export const grow = (age: number) => age <= 3 ? 1 : Math.pow(1.28, age - 3);
 const bulk = (k: string, age: number) => ((k === 'stone' && age > 3 ? .6 : BULK[k]?.[Math.min(3, age)]) ?? 1) * (k === 'culture' ? Math.sqrt(grow(age)) : grow(age));
-const BUILD_AGE = [1, 1.5, 2.1, 2.8, 2.8, 2.8, 2.8, 2.8, 2.8, 2.8, 2.8];
+const BUILD_AGE = [1, 1.5, 2.1, ...Array(13).fill(2.8)];
 /** Fortifications keep pace with the guns pointed at them. */
 const fort = (age: number) => Math.pow(1.28, Math.max(0, age - 3));
 export const TAXES = [{ name: 'Low', gold: .7, happy: 2 }, { name: 'Normal', gold: 1, happy: 0 }, { name: 'High', gold: 1.35, happy: -3 }, { name: 'Crushing', gold: 1.7, happy: -7 }];
@@ -40,7 +40,7 @@ export function buildTime(g: Game, c: City, id: string, lv = 1) { const d = BLD[
 export function unitCost(g: Game, _civ: number, id: string): Cost { return scale(UNIT[id].cost, costMul(g)); }
 export function trainTime(g: Game, c: City, id: string) { const m = g.c(c.civ).mods; const s = 1 + (m.trainPct || 0) + (FOCUSES[c.focus].mods.train || 0) + c.b.reduce((q, b) => q + (BLD[b.id].mods?.trainPct || 0) * LV_MULT[b.lv], 0); return UNIT[id].time * timeMul(g) / s; }
 /** Later ages have far larger economies behind them; this keeps each age near its target length. */
-export const TECH_MUL = [5, 6.3, 5.6, 3.9, 4.4, 5, 5.6, 6.2, 6.8, 7.4, 7.4];
+export const TECH_MUL = [5, 6.3, 5.6, 3.9, 4.4, 5, 5.6, 6.2, 6.8, 7.4, 7.4, 10, 13, 16.5, 20, 24];
 export function techCost(g: Game, civ: number, id: string) {
   const c = g.civ(civ), t = TECH[id]; let known = 0; for (const m of c.met) if (g.civ(m).kind === 'major' && g.civ(m).alive && g.civ(m).techs[id]) known++;
   return t.cost * (t.age === 0 && c.age === 0 ? Math.min(10, 1 + (c.st.techs || 0) * .85) : TECH_MUL[t.age]) * g.speedPace / g.s.settings.research * (1 + .05 * Math.max(0, (g.c(civ)?.cities.length || 1) - 1)) * (1 - Math.min(.55, known * (t.age > 2 ? .08 : .05)));

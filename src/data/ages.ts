@@ -12,14 +12,17 @@ export const AGES: AgeDef[] = [
   { id: 'greatwar', name: 'Great War Age', playable: true, need: 10, cost: { gold: 28000, food: 26000, stone: 16000, ore: 11000 }, time: 20, accent: '#a39a62', blurb: 'World War I. Whole nations mobilize, and the front line does not move.', preview: ['Trenches', 'Machine guns', 'The first tanks', 'Biplanes', 'U-boats'] },
   { id: 'worldwar', name: 'World War Age', playable: true, need: 11, cost: { gold: 44000, food: 40000, stone: 24000, ore: 18000 }, time: 20, accent: '#7f9a5b', blurb: 'World War II. Radar, armor and aircraft, from one end of the earth to the other.', preview: ['Tank armies', 'Bombers', 'Aircraft carriers', 'Paratroopers'] },
   { id: 'coldwar', name: 'Cold War Age', playable: true, need: 11, cost: { gold: 68000, food: 60000, stone: 36000, ore: 28000 }, time: 20, accent: '#d1b545', blurb: 'Two keys, one button and a great many spies. Peace, held very carefully.', preview: ['Nuclear weapons', 'Jets', 'Espionage', 'The Moonshot'] },
-  { id: 'information', name: 'Information Age', playable: true, need: 0, cost: {}, time: 0, accent: '#4b9be8', blurb: 'The present day. Everything talks to everything, including the tanks.', preview: ['Drones', 'Stealth', 'Data centers', 'The World Network'] },
-  { id: 'future', name: 'Future Age', playable: false, need: 0, cost: {}, time: 0, accent: '#6be0c0', blurb: 'Cities that think, machines that dream.', preview: ['Megacities', 'Fusion', 'Exo-suits'] },
-  { id: 'space', name: 'Space Age', playable: false, need: 0, cost: {}, time: 0, accent: '#9a8cff', blurb: 'One world was only the beginning.', preview: ['Orbital docks', 'Colony ships', 'Star fleets'] },
+  { id: 'information', name: 'Information Age', playable: true, need: 11, cost: { gold: 105000, food: 90000, stone: 54000, ore: 43000 }, time: 20, accent: '#4b9be8', blurb: 'The present day. Everything talks to everything, including the tanks.', preview: ['Drones', 'Stealth', 'Data centers', 'The World Network'] },
+  { id: 'robotic', name: 'Robotic Age', playable: true, need: 9, cost: { gold: 160000, food: 135000, stone: 80000, ore: 68000 }, time: 20, accent: '#5fd8b0', blurb: 'White towers, green balconies, and somebody else does the dishes.', preview: ['Exosuits', 'Robot tanks', 'Vertical farms', 'Thinking machines'] },
+  { id: 'fusion', name: 'Fusion Age', playable: true, need: 9, cost: { gold: 240000, food: 200000, stone: 120000, ore: 105000 }, time: 20, accent: '#ffb347', blurb: 'A small sun in every city. Power is free, and the nights are golden.', preview: ['Hover tanks', 'Titan walkers', 'Arcologies', 'Shield domes'] },
+  { id: 'orbital', name: 'Orbital Age', playable: true, need: 9, cost: { gold: 360000, food: 300000, stone: 180000, ore: 160000 }, time: 20, accent: '#8fa8ff', blurb: 'The sky gets a street address.', preview: ['Spaceports', 'Starfighters', 'Drop troopers', 'The Sky Ladder'] },
+  { id: 'planetary', name: 'Planetary Age', playable: true, need: 9, cost: { gold: 540000, food: 450000, stone: 270000, ore: 240000 }, time: 20, accent: '#ff8a65', blurb: 'Red sand on the shoes, blue ice in the glass. Home is now a plural.', preview: ['World crawlers', 'Mass drivers', 'Biodomes', 'Colony ships'] },
+  { id: 'stellar', name: 'Stellar Age', playable: true, need: 0, cost: {}, time: 0, accent: '#c9a2ff', blurb: 'It began with a campfire. It goes on with a star.', preview: ['Star cruisers', 'Star gates', 'The First Ark'] },
 ];
-export const LAST_AGE = 10;
+export const LAST_AGE = 15;
 /** How much stronger armies are in each age, relative to tribal ones. */
 export const might = (a: number) => a <= 3 ? 1 + a * .8 : 3.4 * Math.pow(1.45, a - 3);
 /** How much larger economies are in each age. */
 export const wealth = (a: number) => a <= 3 ? 1 + a : 4 * Math.pow(1.5, a - 3);
 /** The ordinary foot soldier of each age, used for militia, rebels and volunteers. */
-export const FOOT = ['clubman', 'spearman', 'legionary', 'manatarms', 'landsknecht', 'lineinf', 'rifleman', 'trenchinf', 'motorinf', 'mechinf', 'netinf'];
+export const FOOT = ['clubman', 'spearman', 'legionary', 'manatarms', 'landsknecht', 'lineinf', 'rifleman', 'trenchinf', 'motorinf', 'mechinf', 'netinf', 'exotrooper', 'plasmainf', 'droptrooper', 'frontiermarine', 'starguard'];

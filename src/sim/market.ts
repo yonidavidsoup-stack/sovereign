@@ -38,7 +38,7 @@ export const freePacts = (t: Table) => t.pacts.filter(p => !p.gold && p.k !== 'o
 export interface Supply { r: ResId; n: number; gold: number; d: Deal; buy: boolean }
 /** Food, wood, stone and ore that one leader would sell or buy now. */
 export function supplies(g: Game, who: number): Supply[] {
-  const me = g.s.player, F = g.civ(who), c = g.player, out: Supply[] = []; if (g.pair(me, who).war) return out; const n = [50, 100, 200, 400, 600, 900, 1500, 2500, 4000, 6000, 9000][c.age];
+  const me = g.s.player, F = g.civ(who), c = g.player, out: Supply[] = []; if (g.pair(me, who).war) return out; const n = [50, 100, 200, 400, 600, 900, 1500, 2500, 4000, 6000, 9000, 14000, 20000, 30000, 45000, 70000][c.age];
   for (const r of ['food', 'wood', 'stone', 'ore'] as ResId[]) { const a: Deal = { from: me, to: who, give: [], get: [{ k: 'res', r, n }] }, gold = F.res[r] >= n * 2 ? Math.max(5, price(g, a)) : 0; if (gold && gold <= c.res.gold) out.push({ r, n, gold, d: withGold(a, gold), buy: true }); if (c.res[r] >= n * 3) { const b: Deal = { from: me, to: who, give: [{ k: 'res', r, n }], get: [] }, get = pays(g, b); if (get >= 10) out.push({ r, n, gold: get, d: { ...b, get: [{ k: 'gold', n: get }] }, buy: false }); } } return out;
 }
 /** Deals worth a badge: free pacts, and technologies you can pay for without emptying the treasury. */

@@ -10,7 +10,7 @@
 
 ## Later ages
 
-Future and Space are named in the game as a preview but cannot be played yet. Each needs technologies, units, buildings, building styles, wonders and balance runs.
+All sixteen ages can be played. Next: older buildings such as the skyscraper and the lab still keep their old shape after the Information Age and could get a version for each later one.
 
 ## Ideas that need a decision
 

@@ -26,7 +26,7 @@ const want = (g: Game, h: Haggle, i: Item) => Math.max(0, worth(g, h.who, g.s.pl
 export const onTable = (g: Game, h: Haggle, n = h.ask): Deal => { const gold: Item = { k: 'gold', n }; return { from: g.s.player, to: h.who, give: [...h.give, ...h.extra, ...(h.sell ? [] : [gold])], get: [...h.get, ...(h.sell ? [gold] : [])] }; };
 /** Things you could add that this leader has a use for: surplus supplies, and a technology they lack. */
 export function sweeteners(g: Game, h: Haggle): { i: Item; v: number }[] {
-  const c = g.player, n = [50, 100, 200, 400, 600, 900, 1500, 2500, 4000, 6000, 9000][c.age], has = (i: Item) => h.extra.some(x => x.k === i.k && x.r === i.r && x.id === i.id), out: { i: Item; v: number }[] = []; if (h.extra.length >= 3) return out;
+  const c = g.player, n = [50, 100, 200, 400, 600, 900, 1500, 2500, 4000, 6000, 9000, 14000, 20000, 30000, 45000, 70000][c.age], has = (i: Item) => h.extra.some(x => x.k === i.k && x.r === i.r && x.id === i.id), out: { i: Item; v: number }[] = []; if (h.extra.length >= 3) return out;
   for (const r of ['food', 'wood', 'stone', 'ore'] as ResId[]) if (c.res[r] >= n * 2) out.push({ i: { k: 'res', r, n }, v: 0 });
   if (!h.sell) { const t = TECHS.filter(t => !legal(g, c.id, h.who, { k: 'tech', id: t.id })).map(t => ({ i: { k: 'tech', id: t.id } as Item, v: 0 })).map(x => ({ ...x, v: want(g, h, x.i) })).filter(x => x.v < h.limit * .7).sort((a, b) => b.v - a.v)[0]; if (t && !h.extra.some(x => x.k === 'tech')) out.push(t); }
   return out.filter(x => !has(x.i)).map(x => ({ i: x.i, v: Math.round(want(g, h, x.i)) })).filter(x => x.v > 0);

@@ -4,8 +4,8 @@
 
 - World generation, exploration, claiming, developing, founding cities
 - City view with placement, upgrades, moving, demolishing, governors and specialization
-- Eleven ages, from Tribal to Information, each with its own buildings, streets, vehicles, soldiers and music
-- 183 technologies with queue, favorites, search and advisor suggestions
+- Sixteen ages, from Tribal to Stellar (the last five: Robotic, Fusion, Orbital, Planetary, Stellar), each with its own buildings, streets, vehicles, soldiers and music
+- 287 technologies with queue, favorites, search and advisor suggestions
 - Land, sea and air units, commanders, equipment, ranks, live battles with tactics, sieges
 - Bombing raids, fallout, warheads, missile shields and four kinds of secret mission
 - Diplomacy by conversation, treaties, memory and reputation
@@ -31,7 +31,6 @@
 
 ## Partial
 
-- The Future and Space ages are previews only
 - Portrait phones are usable but cramped; landscape is better
 - Sound and music are simple and synthesized
 
@@ -44,6 +43,8 @@
 - Screens viewed in a browser at desktop, small-window and phone sizes
 
 Not tested: frame rate since the situation panel and council were added (interface redraws were timed at 2 to 4 ms), a full campaign played by a person, Safari, and real phones.
+
+- The later ages, the shop and the gradual look: every model drawn for every age, purchases, prices and saving (`scripts/ages.ts`)
 
 ## Known issues
 
@@ -60,4 +61,4 @@ Not tested: frame rate since the situation panel and council were added (interfa
 
 1. Watch a few new players and fix where they hesitate
 2. Add a gold sink for the first two ages
-3. Play-test the later ages with people, then decide on the Future Age
+3. Play-test the later ages with people

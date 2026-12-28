@@ -3,6 +3,9 @@
 - `src/data`: content tables. `src/sim`: rules, no browser code. `src/render`: three.js views. `src/ui`: React screens. `src/store.ts`: joins them.
 - Change the world only through `exec(game, civ, command)` in `src/sim/commands.ts`. It returns an error message, or an empty string on success.
 - `refresh(game)` rebuilds the caches `game.cc` (per civilization) and `game.ct` (per city). Do not store anything there.
+- Ages 11 to 15 live in `src/data/beyond.ts` and `src/render/beyond.ts`, small bonus technologies for ages 0 to 10 in `src/data/small.ts`. Shop: `src/data/goods.ts`, `src/sim/shop.ts`.
+- Gradual look: `src/render/look.ts`. Never draw a city thing straight from `civ.age`; ask `lookAge`. `modern.ts` and `beyond.ts` import each other, so use each other's values only inside functions (except `PAL`).
+- A new age needs one more entry in every list indexed by age; `scripts/ages.ts` finds most that are missing.
 - Ages 4 to 10 live in `src/data/modern.ts`, `src/sim/modern.ts` and `src/render/modern.ts`. `LAST_AGE` in `src/data/ages.ts` is the last playable one.
 - In development the console has `dev` (store, sheet of models) and `war(age, mine, theirs)`, which stages a battle.
 - Allies: `src/sim/ally.ts` decides and acts, `src/data/allyvoices.ts` holds the words. An ally must never promise something `applyFx` does not do.

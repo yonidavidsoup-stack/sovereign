@@ -1,6 +1,6 @@
 import type { Mods, ResId, Cost } from '../data/types';
 import { TECH } from '../data/techs'; import { UNIT } from '../data/units'; import { BLD } from '../data/buildings'; import { CULTURE, PERSONAS } from '../data/civs';
-import { PERK, GOV, SKILL, RANKS_XP } from './tables'; import { NATURAL, RESOURCES } from '../data/events';
+import { PERK, GOV, SKILL, RANKS_XP } from './tables'; import { GOOD } from '../data/goods'; import { NATURAL, RESOURCES } from '../data/events';
 import { generateWorld, type Geo } from './worldgen'; import { StateRng } from './rng';
 
 export const MONTH = 4, YEAR = 48, DT = .25, GRID = 11, MID = 5;
@@ -15,7 +15,7 @@ export interface QItem { b: string; x: number; y: number; p: number; t: number; 
 export interface City { id: number; name: string; civ: number; orig: number; prov: number; pop: number; b: PlacedB[]; q: QItem[]; tq: { u: string; p: number; t: number }[]; focus: string; auto: boolean; loyal: number; wall: number; founded: number; /** When it was last conquered. */ taken?: number; /** When it last ran out of things to build. */ idle?: number }
 export interface Civ {
   id: number; kind: 'major' | 'minor' | 'barb'; name: string; adj: string; culture: string; leader: string; title: string; seed: number; color: string; color2: string; emblem: number; personality: string; ambition: string; alive: boolean;
-  res: Record<ResId, number>; techs: Record<string, 1>; research: { id: string; p: number }[]; rq: string[]; fav: string[]; age: number; ageP: number; xp: number; level: number; perkPts: number; perks: string[]; gov: string; govT: number; tax: number; stability: number; weary: number;
+  res: Record<ResId, number>; techs: Record<string, 1>; research: { id: string; p: number }[]; rq: string[]; fav: string[]; age: number; ageP: number; xp: number; level: number; perkPts: number; perks: string[]; /** Treasures bought at the market. */ goods?: string[]; gov: string; govT: number; tax: number; stability: number; weary: number;
   capital: number; explored: number[]; met: number[]; temp: { k: string; v: number; until: number; n: string }[]; perm: Mods; done: string[]; ach: string[]; st: Record<string, number>; cmds: Commander[]; eq: Record<string, number>; loans: { left: number; per: number }[]; next: Record<string, number>; pact: Record<number, number>; lastWar: number; autoR: boolean; /** What the scholars should aim for: a branch, or 'age' for the next age. */ aim?: string; /** What runs by itself for the player. */ /** Talks over a big deal. */ haggle?: import('./bargain').Haggle; help?: { city?: boolean; trade?: boolean; scout?: boolean }; /** A favor promised to an ally: these armies are lent until it is done. */ req?: { k: 'defend' | 'attack'; p: number; by: number; until: number; a: number[] }; /** What this leader calls the player. */ alias?: string; /** A building the nation is saving for. */ goal?: { city: number; b: string; x: number; y: number; up: boolean; cost: Cost; paid: Cost }; /** Province where new soldiers gather. */ rally?: number
 }
 export interface CouncilMsg { id: number; from: number; t: number; txt: string; read: boolean; prov?: number; deal?: Deal; state?: Msg['state'] }
@@ -76,7 +76,7 @@ export class Game {
 
   computeMods(c: Civ): Mods {
     const m: Mods = {}; const add = (x?: Mods, f = 1) => { if (x) for (const k in x) m[k] = (m[k] || 0) + x[k] * f; };
-    add(CULTURE[c.culture]?.mods); add(c.perm); for (const t in c.techs) add(TECH[t].mods); for (const p of c.perks) add(PERK[p].mods);
+    add(CULTURE[c.culture]?.mods); add(c.perm); for (const t in c.techs) add(TECH[t].mods); for (const p of c.perks) add(PERK[p].mods); for (const x of c.goods || []) add(GOOD[x]?.mods);
     if (c.govT <= 0) add(GOV[c.gov].mods); for (const t of c.temp) m[t.k] = (m[t.k] || 0) + t.v;
     for (const city of this.cc[c.id]?.cities || []) for (const b of city.b) if (BLD[b.id].wonder) add(BLD[b.id].mods);
     (this.cc[c.id]?.provs || []).forEach(i => { if (this.s.provs[i].o === c.id) { const g = this.geo.provs[i]; if (g.nat) add(NATURAL[g.nat].mods); if (g.res && RESOURCES[g.res].mods) add(RESOURCES[g.res].mods); } });

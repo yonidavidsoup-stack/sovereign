@@ -1,13 +1,15 @@
 # SOVEREIGN: Ages of Power
 
-A 3D strategy game that runs in the browser. Lead a people from a circle of tents to the Information Age: explore, build cities, research, trade, talk to rival leaders and command battles.
+A 3D strategy game that runs in the browser. Lead a people from a circle of tents to the Stellar Age: explore, build cities, research, trade, talk to rival leaders and command battles.
 
 **[Play it here](https://yonidavidsoup-stack.github.io/sovereign/)**. It is free, needs no account, and keeps your campaigns in your own browser. A computer with a recent Chrome, Edge or Firefox works best; phones work too.
 
 ## What is in it
 
 - 11 playable ages: Tribal, Ancient, Classical, Medieval, Renaissance, Exploration, Industrial, Great War, World War, Cold War and Information
-- 183 technologies, 101 units, 55 buildings and 15 wonders, with a new look for cities and armies in every age
+- 287 technologies, 146 units, 75 buildings and 20 wonders in sixteen ages, from campfires to starships
+- Cities change gradually: every technology turns a few more houses, streets, lamps, cars and clothes into those of the new age
+- A shop with 48 lasting treasures, three for each age, that arrive as the age goes on
 - Muskets and cannons, trenches, tanks, aircraft, bombing raids, submarines, spies and nuclear weapons
 - Start a campaign in any age
 - 12 civilizations with their own leaders, personalities and starting bonus
