@@ -58,16 +58,21 @@ function armies(g: Game, c: Civ, list: Army[]) {
   for (const a of list) {
     if (a.battle || a.hold > 0 || !g.s.armies[a.id]) continue; if (W.isScout(a)) { if (!a.path.length && budget-- > 0) explore(g, c, a); continue; } if (a.path.length) { const nx = a.path[0], tp = threat.get(nx); if (tp && tp > g.armyPower(a) * 1.35) { a.path = []; a.prog = 0; } else continue; }
     const pw = g.armyPower(a), hp = a.units.reduce((s, u) => s + u.hp, 0) / a.units.length; if (c.kind === 'minor') continue; const fleet = W.isFleet(a);
-    const buddy = list.find(b => b !== a && b.prov === a.prov && !b.battle && !b.path.length && !W.isScout(b) && W.isFleet(b) === fleet && b.units.length + a.units.length <= g.armyCap(me)); if (buddy && !exec(g, me, { c: 'merge', a: a.id, b: buddy.id })) continue;
+    const lent = c.req?.a.includes(a.id) ? c.req : null; const buddy = a.mode || lent ? undefined : list.find(b => b !== a && !b.mode && !c.req?.a.includes(b.id) && b.prov === a.prov && !b.battle && !b.path.length && !W.isScout(b) && W.isFleet(b) === fleet && b.units.length + a.units.length <= g.armyCap(me)); if (buddy && !exec(g, me, { c: 'merge', a: a.id, b: buddy.id })) continue;
     const go = (p: number) => { if (budget-- > 0) W.order(g, a, p); }; if (fleet) { if (g.rng.chance(.3)) { const t = P[a.prov].nb.filter(n => W.canEnter(g, a, n)); if (t.length) go(g.rng.pick(t)); } continue; }
     const home = cities.reduce((b, x) => dist(x.prov, a.prov) < dist(b.prov, a.prov) ? x : b); if (hp < .5) { if (a.prov !== home.prov) go(home.prov); continue; }
     // 1. defend home ground
     let best: { p: number; w: number } | null = null; for (const [p, tp] of threat) { const own = g.s.provs[p].o === me, d = dist(p, a.prov); if ((own || P[p].nb.some(n => g.cityAt(n)?.civ === me)) && pw > tp * .9 && d < 70) { const w = 60 - d + (own ? 20 : 0); if (!best || w > best.w) best = { p, w }; } }
+    if (a.mode === 'hunt' && best && g.s.provs[best.p].o !== me) best = null;
+    // a favor promised to an ally comes before our own plans, though not before our own homes
+    if (lent && !best) { if (a.prov !== lent.p && (lent.k === 'defend' || hp > .6)) go(lent.p); continue; }
+    if (a.mode === 'guard') { if (best) { if (best.p !== a.prov) go(best.p); } else if (a.prov !== home.prov && g.s.provs[a.prov].o !== me) go(home.prov); continue; }
     // 2. clear raider camps for treasure when comfortable
     if (!best && !foes.size) for (const [p, tp] of threat) if (g.s.provs[p].site === 'raiders' && pw > tp * 1.5 && dist(p, a.prov) < 32 && P[p].mass === P[a.prov].mass) best = { p, w: 1 };
     // 3. take the war to the enemy
     if (!best && foes.size && hp > .72) { for (const f of foes) { const fc = g.c(f); for (const x of fc.cities) { if (!c.explored[x.prov]) continue; const def = (threat.get(x.prov) || 0) + 13 * might(g.civ(f).age) * Math.min(6, 1 + x.pop / 9) + (g.ct[x.id]?.def || 0) * x.wall * .3, d = dist(x.prov, a.prov) + (P[x.prov].mass !== P[a.prov].mass ? 45 : 0); if (pw > def * (P[x.prov].mass !== P[a.prov].mass ? 1.5 : 1.1)) { const w = 70 - d + (g.civ(f).capital === x.prov ? 8 : 0); if (!best || w > best.w) best = { p: x.prov, w }; } } for (const p of fc.provs) if (!g.cityAt(p) && P[p].mass === P[a.prov].mass && dist(p, a.prov) < 30 && (threat.get(p) || 0) < pw * .7) { const w = 22 - dist(p, a.prov) + g.rng.next() * 6; if (!best || w > best.w) best = { p, w }; } } }
     if (best) { if (best.p !== a.prov) go(best.p); continue; }
+    if (a.mode) continue;
     // 4. gather: small forces join the biggest stack, otherwise guard an exposed city
     const main = list.filter(b => b !== a && !W.isScout(b) && !W.isFleet(b) && b.units.length + a.units.length <= g.armyCap(me) && !b.battle && P[b.prov].mass === P[a.prov].mass).sort((x, y) => y.units.length - x.units.length)[0]; if (main && main.units.length >= a.units.length && main.prov !== a.prov) { go(main.prov); continue; }
     if (g.rng.chance(.12)) { const ex = cities.filter(x => P[x.prov].mass === P[a.prov].mass); if (ex.length) { const t = g.rng.pick(ex); if (t.prov !== a.prov) go(t.prov); } }

@@ -27,12 +27,18 @@ export function legTime(g: Game, a: Army, to: number) {
   const cmd = g.civ(a.civ).cmds.find(c => c.id === a.cmd), sea = !B.land; if (!isFleet(a) && sea) sp = 1; const f = sp * (1 + (sea ? m.seaMovePct || 0 : m.movePct || 0) + (cmd?.skills.includes('logistics') ? .2 : 0)) * g.s.settings.movement * (g.s.provs[to].o === a.civ ? 1.2 : 1);
   return Math.max(1.4, 3.7 * Math.hypot(A.x - B.x, A.z - B.z) / 12 * TERRAIN_INFO[B.terrain].move / f);
 }
-export function order(g: Game, a: Army, to: number) { if (a.battle) return 'In battle.'; const p = findPath(g, a, to); if (!p) return 'No route there. It may be closed territory or water you cannot cross yet.'; const keep = a.path[0] !== undefined && p[0] === a.path[0] ? a.prog : 0; a.path = p; a.prog = keep; return ''; }
+export function order(g: Game, a: Army, to: number) { if (a.battle) return 'In battle.'; const p = findPath(g, a, to); if (!p) return 'No route there. It may be closed territory or water you cannot cross yet.'; const keep = a.path[0] !== undefined && p[0] === a.path[0] ? a.prog : 0; a.path = p; a.prog = keep; delete a.delay; delete a.join; return ''; }
+/** Seconds of marching left along a path. */
+export function eta(g: Game, a: Army, path = a.path) { let t = 0, at = a.prov; path.forEach((p, i) => { t += legTime(g, { ...a, prov: at }, p) * (i || path !== a.path ? 1 : 1 - a.prog); at = p; }); return t + (path === a.path ? a.delay || 0 : 0); }
+/** Moves b's units and commander into a. The caller has checked that this is allowed. */
+export function mergeInto(g: Game, a: Army, b: Army) { const c = g.civ(a.civ); a.units.push(...b.units); if (b.cmd) { const x = c.cmds.find(x => x.id === b.cmd); if (x && !a.cmd) { a.cmd = b.cmd; x.army = a.id; } else if (x) x.army = 0; } delete g.s.armies[b.id]; g.dirty = true; }
+function joinUp(g: Game, a: Army) { const t = g.s.armies[a.join!]; if (!t || t.civ !== a.civ || t.units.length + a.units.length > g.armyCap(a.civ)) { delete a.join; return; } if (t.prov !== a.prov) { const id = t.id; if (order(g, a, t.prov)) delete a.join; else a.join = id; return; } if (!t.battle && !t.path.length) mergeInto(g, t, a); }
 
 export function moveStep(g: Game) {
   for (const a of Object.values(g.s.armies)) {
     if (!a.units.length) { delete g.s.armies[a.id]; g.dirty = true; continue; } if (a.battle) continue;
-    if (!a.path.length) { heal(g, a); if (a.hold > 0) a.hold -= DT; else occupy(g, a); continue; }
+    if (!a.path.length) { if (a.join) { joinUp(g, a); if (!g.s.armies[a.id] || a.path.length) continue; } heal(g, a); if (a.hold > 0) a.hold -= DT; else occupy(g, a); continue; }
+    if (a.delay) { a.delay = Math.max(0, a.delay - DT); if (a.delay > 0) continue; delete a.delay; }
     const to = a.path[0]; if (!canEnter(g, a, to)) { a.path = []; a.prog = 0; if (a.civ === g.s.player) g.news('unit', `${a.name} stopped: the way ahead is closed.`, { hist: false }); continue; }
     a.prog += DT / legTime(g, a, to); if (a.prog < 1) continue; a.prog = 0; a.prov = to; a.path.shift(); arrive(g, a);
   }

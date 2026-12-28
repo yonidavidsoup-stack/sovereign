@@ -37,6 +37,8 @@ Research in the Classical and Medieval ages was made cheaper after these runs sh
 - Battle rounds take 1 second, or 1.5 once firearms are involved, so there is time to give orders.
 - Campaign length multiplies research and age times: Blitz 0.5, Standard 1, Epic 3, Marathon 7.
 
+- Attack odds shown to the player come from strength, terrain and walls. In 72 test battles: very likely win 22 of 22, likely win 4 of 4, either way 3 of 6, likely loss 0 of 2, almost certain loss 0 of 38.
+
 ## Known soft spots
 
 - A player who neither expands nor recruits still piles up gold. Rivals, who spend sensibly, hold 1,000 to 3,000 in the second and third ages.

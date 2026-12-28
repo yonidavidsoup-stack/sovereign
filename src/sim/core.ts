@@ -8,7 +8,7 @@ export const MONTH = 4, YEAR = 48, DT = .25, GRID = 11, MID = 5;
 export const gentle = (g: { s: { settings: Settings } }) => ['easy', 'normal'].includes(g.s.settings.difficulty);
 export interface Settings { seed: number; size: string; civs: number; geography: string; length: string; difficulty: string; aggression: number; abundance: number; research: number; production: number; movement: number; startAge: number; events: boolean; culture: string; name: string; leader: string; color: string; mode: string; tutorial: boolean; victories: Record<string, boolean>; startRes: number }
 export interface Unit { id: number; t: string; hp: number; xp: number; name: string; kills: number; battles: number; born: number; from: string }
-export interface Army { id: number; civ: number; name: string; units: Unit[]; prov: number; path: number[]; prog: number; cmd: number; auto: boolean; battle: number; hold: number; air?: number }
+export interface Army { id: number; civ: number; name: string; units: Unit[]; prov: number; path: number[]; prog: number; cmd: number; auto: boolean; battle: number; hold: number; air?: number; /** Control group 1-6. */ grp?: number; /** Standing order used while `auto` is on. */ mode?: 'guard' | 'hunt'; /** Seconds to wait before marching, so that a group arrives together. */ delay?: number; /** Army to merge into on arrival. */ join?: number }
 export interface Commander { id: number; name: string; trait: string; lv: number; xp: number; skills: string[]; loyal: number; seed: number; army: number; wins: number; medals: number; bio: string[] }
 export interface PlacedB { id: string; x: number; y: number; lv: number }
 export interface QItem { b: string; x: number; y: number; p: number; t: number; up: boolean }
@@ -16,8 +16,10 @@ export interface City { id: number; name: string; civ: number; orig: number; pro
 export interface Civ {
   id: number; kind: 'major' | 'minor' | 'barb'; name: string; adj: string; culture: string; leader: string; title: string; seed: number; color: string; color2: string; emblem: number; personality: string; ambition: string; alive: boolean;
   res: Record<ResId, number>; techs: Record<string, 1>; research: { id: string; p: number }[]; rq: string[]; fav: string[]; age: number; ageP: number; xp: number; level: number; perkPts: number; perks: string[]; gov: string; govT: number; tax: number; stability: number; weary: number;
-  capital: number; explored: number[]; met: number[]; temp: { k: string; v: number; until: number; n: string }[]; perm: Mods; done: string[]; ach: string[]; st: Record<string, number>; cmds: Commander[]; eq: Record<string, number>; loans: { left: number; per: number }[]; next: Record<string, number>; pact: Record<number, number>; lastWar: number; autoR: boolean
+  capital: number; explored: number[]; met: number[]; temp: { k: string; v: number; until: number; n: string }[]; perm: Mods; done: string[]; ach: string[]; st: Record<string, number>; cmds: Commander[]; eq: Record<string, number>; loans: { left: number; per: number }[]; next: Record<string, number>; pact: Record<number, number>; lastWar: number; autoR: boolean; /** A favor promised to an ally: these armies are lent until it is done. */ req?: { k: 'defend' | 'attack'; p: number; by: number; until: number; a: number[] }; /** What this leader calls the player. */ alias?: string
 }
+export interface CouncilMsg { id: number; from: number; t: number; txt: string; read: boolean; prov?: number; deal?: Deal; state?: Msg['state'] }
+export interface Council { name: string; log: CouncilMsg[]; next: number; seen: Record<string, number> }
 export interface Mem { t: number; k: string; v: number; txt: string }
 export interface Pair { war: boolean; since: number; score: number; tr: Record<string, number>; truce: number }
 export interface Item { k: 'gold' | 'res' | 'gpm' | 'tech' | 'trade' | 'nap' | 'open' | 'ally' | 'research' | 'peace' | 'prov' | 'war' | 'map' | 'join'; n?: number; r?: ResId; id?: string; to?: number }
@@ -31,7 +33,7 @@ export interface News { id: number; t: number; k: string; txt: string; big: bool
 export interface GState {
   v: number; settings: Settings; time: number; rng: number; nid: number; player: number; provs: { o: number; dev: number; site: string | null; fall?: number; occ?: { by: number; from: number; t: number }; job: null | { k: 'claim' | 'dev' | 'city'; civ: number; p: number; t: number } }[];
   civs: Civ[]; cities: Record<number, City>; armies: Record<number, Army>; battles: Battle[]; ops: Record<string, Mem[]>; pairs: Record<string, Pair>; inbox: Msg[]; pay: { from: number; to: number; n: number; until: number }[];
-  news: News[]; hist: { t: number; k: string; civ: number; txt: string }[]; own: number[]; reports: Report[]; wonders: Record<string, number>; event: null | { id: string; ctx: Record<string, string>; ids: Record<string, number> }; seenEv: string[]; nextEvent: number; samples: { t: number; v: number[][] }[]; victory: null | { civ: number; k: string }; victoryOff: boolean; market: Record<string, number>; crisis: number
+  news: News[]; hist: { t: number; k: string; civ: number; txt: string }[]; own: number[]; reports: Report[]; wonders: Record<string, number>; event: null | { id: string; ctx: Record<string, string>; ids: Record<string, number> }; seenEv: string[]; nextEvent: number; samples: { t: number; v: number[][] }[]; victory: null | { civ: number; k: string }; victoryOff: boolean; market: Record<string, number>; crisis: number; council?: Council
 }
 /** Presentation signals. The simulation never waits for them. */
 export interface Signal { k: string; civ?: number; prov?: number; city?: number; txt?: string; id?: string; n?: number }

@@ -12,6 +12,9 @@ A 3D strategy game that runs in the browser. Lead a people from a circle of tent
 - Start a campaign in any age
 - 12 civilizations with their own leaders, personalities and starting bonus
 - Leaders you can type to in plain English, each with their own way of talking. They follow rules built into the game, not an online AI
+- Alliances with a character of their own: speak to all your allies at once, ask them to defend a city, attack one, share a plan or send supplies, and they really do it, or say why not
+- A panel that says what is going on, why, and what to do next, and a searchable guide to the whole game
+- Army groups that travel together, standing orders, and the odds before you attack
 - Battles you can watch and steer, or leave to a commander
 - Five ways to win, five campaign lengths, four difficulties, and sandbox, peaceful and observer modes
 - Autosave, manual saves, and save files you can export and import
@@ -23,7 +26,11 @@ A 3D strategy game that runs in the browser. Lead a people from a circle of tent
 | Drag, or arrow keys | Move the map |
 | Wheel or pinch | Zoom |
 | Click | Select a province, army, city or building |
-| Right-click | Send the selected army |
+| Right-click | Send the selected armies; hovering first shows the time and the odds |
+| Shift+click, Shift+drag | Select several armies |
+| Shift+1 to Shift+6 | Select a saved army group |
+| ? or F1 | Guide |
+| L | What happened |
 | Space | Pause (orders still work) |
 | G C M T P N V O | World, Cities, Military, Research, Diplomacy, Economy, Government, Legacy |
 | Esc | Back, or menu |

@@ -5,6 +5,8 @@
 - `refresh(game)` rebuilds the caches `game.cc` (per civilization) and `game.ct` (per city). Do not store anything there.
 - Ages 4 to 10 live in `src/data/modern.ts`, `src/sim/modern.ts` and `src/render/modern.ts`. `LAST_AGE` in `src/data/ages.ts` is the last playable one.
 - In development the console has `dev` (store, sheet of models) and `war(age, mine, theirs)`, which stages a battle.
+- Allies: `src/sim/ally.ts` decides and acts, `src/data/allyvoices.ts` holds the words. An ally must never promise something `applyFx` does not do.
+- Advice, odds and explanations: `src/sim/advice.ts`. The guide is `src/ui/guide.tsx`; update it when a rule or shortcut changes.
 - Use `game.rng`, never `Math.random`, inside `src/sim`. Saves must continue identically.
 - Saved state is `game.s` and must stay plain JSON. Bump `v` when its shape changes incompatibly.
 - In shaders, `#include <...>` must start its own line.

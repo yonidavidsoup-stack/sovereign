@@ -14,9 +14,15 @@ The game runs in real time with pause and speeds from half to 8x. A month is 4 s
 2. **Cities.** Buildings go on plots. Neighbors matter: green plots suit a building. Buildings need workers, workers need homes and food. A governor can run a city.
 3. **Research.** One tree across eleven ages. Learning enough of an age and paying its cost opens the next.
 4. **Rivals.** Leaders have personalities, remember what you did, and judge offers by what they are worth to them.
+   Allies share a council. Its character comes from the leaders in it, and each member agrees or refuses according to temperament, trust, strength and whether a route exists.
 5. **War.** Armies move province to province. In battle, tactics beat each other in a ring: Charge beats Flank, Flank beats Volley, Volley beats Hold, Hold beats Charge. Units earn ranks and commanders earn skills.
+   Several armies can move as a group: the faster ones wait so that all arrive together. Standing orders let an army guard, hunt or follow its generals.
    From the Great War on, bombers raid without a battle and flak or fighters shoot back. Warheads need the Atomic Bomb technology and a silo. The first nation to use one is hated for it, and a nation with warheads answers.
 6. **Legacy.** Experience gives perks; objectives, achievements and a chronicle record the campaign, and the map can be replayed.
+
+## Clarity
+
+The world screen always says what is happening, why, and up to a few useful next steps. Every attack shows its odds first. Research opens as a short list of choices with reasons; the full tree is one click away.
 
 ## Fairness
 
