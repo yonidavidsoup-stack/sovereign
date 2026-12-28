@@ -8,7 +8,7 @@ export const MONTH = 4, YEAR = 48, DT = .25, GRID = 11, MID = 5;
 export const gentle = (g: { s: { settings: Settings } }) => ['easy', 'normal'].includes(g.s.settings.difficulty);
 export interface Settings { seed: number; size: string; civs: number; geography: string; length: string; difficulty: string; aggression: number; abundance: number; research: number; production: number; movement: number; startAge: number; events: boolean; culture: string; name: string; leader: string; color: string; mode: string; tutorial: boolean; victories: Record<string, boolean>; startRes: number }
 export interface Unit { id: number; t: string; hp: number; xp: number; name: string; kills: number; battles: number; born: number; from: string }
-export interface Army { id: number; civ: number; name: string; units: Unit[]; prov: number; path: number[]; prog: number; cmd: number; auto: boolean; battle: number; hold: number }
+export interface Army { id: number; civ: number; name: string; units: Unit[]; prov: number; path: number[]; prog: number; cmd: number; auto: boolean; battle: number; hold: number; air?: number }
 export interface Commander { id: number; name: string; trait: string; lv: number; xp: number; skills: string[]; loyal: number; seed: number; army: number; wins: number; medals: number; bio: string[] }
 export interface PlacedB { id: string; x: number; y: number; lv: number }
 export interface QItem { b: string; x: number; y: number; p: number; t: number; up: boolean }
@@ -29,7 +29,7 @@ export interface Battle { id: number; prov: number; city: number; a: Side; d: Si
 export interface Report { id: number; t: number; prov: number; title: string; win: boolean; you: string; them: string; lostYou: number; lostThem: number; factors: { t: string; good: boolean }[]; city: string }
 export interface News { id: number; t: number; k: string; txt: string; big: boolean; prov: number; civ: number }
 export interface GState {
-  v: number; settings: Settings; time: number; rng: number; nid: number; player: number; provs: { o: number; dev: number; site: string | null; occ?: { by: number; from: number; t: number }; job: null | { k: 'claim' | 'dev' | 'city'; civ: number; p: number; t: number } }[];
+  v: number; settings: Settings; time: number; rng: number; nid: number; player: number; provs: { o: number; dev: number; site: string | null; fall?: number; occ?: { by: number; from: number; t: number }; job: null | { k: 'claim' | 'dev' | 'city'; civ: number; p: number; t: number } }[];
   civs: Civ[]; cities: Record<number, City>; armies: Record<number, Army>; battles: Battle[]; ops: Record<string, Mem[]>; pairs: Record<string, Pair>; inbox: Msg[]; pay: { from: number; to: number; n: number; until: number }[];
   news: News[]; hist: { t: number; k: string; civ: number; txt: string }[]; own: number[]; reports: Report[]; wonders: Record<string, number>; event: null | { id: string; ctx: Record<string, string>; ids: Record<string, number> }; seenEv: string[]; nextEvent: number; samples: { t: number; v: number[][] }[]; victory: null | { civ: number; k: string }; victoryOff: boolean; market: Record<string, number>; crisis: number
 }
@@ -40,7 +40,7 @@ export interface CivCache { mods: Mods; inc: Record<string, number>; why: Record
 export interface CityCache { y: Record<string, number>; happy: number; why: { l: string; v: number }[]; housing: number; def: number; jobs: number; eff: number; growth: number }
 
 export class Game {
-  geo: Geo; rng: StateRng; cc: Record<number, CivCache> = {}; ct: Record<number, CityCache> = {}; sig: Signal[] = []; dirty = true; speedPace: number;
+  geo: Geo; rng: StateRng; cc: Record<number, CivCache> = {}; ct: Record<number, CityCache> = {}; sig: Signal[] = []; dirty = true; /** Forces a full recount on the next step. Set after player orders, and when saving so that a loaded game continues exactly like the original. */ stale = true; speedPace: number;
   constructor(public s: GState) {
     this.geo = generateWorld(s.settings); this.rng = new StateRng(s);
     this.speedPace = ({ blitz: .5, standard: 1, epic: 3, marathon: 7, endless: 1.5 } as Record<string, number>)[s.settings.length] ?? 1;
@@ -76,8 +76,8 @@ export class Game {
     const m: Mods = {}; const add = (x?: Mods, f = 1) => { if (x) for (const k in x) m[k] = (m[k] || 0) + x[k] * f; };
     add(CULTURE[c.culture]?.mods); add(c.perm); for (const t in c.techs) add(TECH[t].mods); for (const p of c.perks) add(PERK[p].mods);
     if (c.govT <= 0) add(GOV[c.gov].mods); for (const t of c.temp) m[t.k] = (m[t.k] || 0) + t.v;
-    for (const city of Object.values(this.s.cities)) if (city.civ === c.id) for (const b of city.b) if (BLD[b.id].wonder) add(BLD[b.id].mods);
-    this.s.provs.forEach((p, i) => { if (p.o === c.id) { const g = this.geo.provs[i]; if (g.nat) add(NATURAL[g.nat].mods); if (g.res && RESOURCES[g.res].mods) add(RESOURCES[g.res].mods); } });
+    for (const city of this.cc[c.id]?.cities || []) for (const b of city.b) if (BLD[b.id].wonder) add(BLD[b.id].mods);
+    (this.cc[c.id]?.provs || []).forEach(i => { if (this.s.provs[i].o === c.id) { const g = this.geo.provs[i]; if (g.nat) add(NATURAL[g.nat].mods); if (g.res && RESOURCES[g.res].mods) add(RESOURCES[g.res].mods); } });
     if (c.kind === 'major' && c.id !== this.s.player) { const d = this.s.settings.difficulty, v = ({ easy: -.22, normal: 0, hard: .2, brutal: .45 } as any)[d] ?? 0; for (const k of ['goldPct', 'foodPct', 'woodPct', 'stonePct', 'orePct', 'researchPct']) m[k] = (m[k] || 0) + v; }
     if (c.id === this.s.player && this.s.settings.difficulty === 'easy') { m.goldPct = (m.goldPct || 0) + .15; m.researchPct = (m.researchPct || 0) + .1; m.def = (m.def || 0) + .1; }
     return m;
@@ -91,6 +91,6 @@ export class Game {
   }
   rank(u: Unit) { let r = 0; for (let i = 0; i < RANKS_XP.length; i++) if (u.xp >= RANKS_XP[i]) r = i; return r; }
   armyPower(a: Army) { const cmd = this.s.civs[a.civ].cmds.find(c => c.id === a.cmd); let p = 0; for (const u of a.units) { if (UNIT[u.t].cls === 'recon') continue; const s = this.unitStats(a.civ, u, cmd); p += (s.atk + s.def) * .5 * Math.sqrt(s.hp / 60) * (.3 + .7 * u.hp); } return p * (1 + (cmd ? cmd.lv * .04 : 0)); }
-  armyCap(civ: number) { return 6 + (this.s.civs[civ].age) * 2 + this.mod(civ, 'armyCap'); }
+  armyCap(civ: number) { return 6 + (this.s.civs[civ].age > 5 ? 5 : this.s.civs[civ].age) * 2 + this.mod(civ, 'armyCap'); }
   persona(i: number) { return PERSONAS[this.s.civs[i].personality]; }
 }

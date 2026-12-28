@@ -5,11 +5,12 @@
 - Play-test with people and tune the first 15 minutes
 - More events, and events that follow from earlier choices
 - Naval trade and blockades
+- Aircraft based on carriers, and treaties that limit nuclear weapons
 - Better portrait layout for phones
 
 ## Later ages
 
-Renaissance, Exploration, Industrial, World Conflict, Atomic, Information, Future and Space are named in the game as a preview but cannot be played yet. Each needs technologies, units, buildings, building styles, wonders and balance runs.
+Future and Space are named in the game as a preview but cannot be played yet. Each needs technologies, units, buildings, building styles, wonders and balance runs.
 
 ## Ideas that need a decision
 

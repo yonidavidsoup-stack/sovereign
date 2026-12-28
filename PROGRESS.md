@@ -4,8 +4,10 @@
 
 - World generation, exploration, claiming, developing, founding cities
 - City view with placement, upgrades, moving, demolishing, governors and specialization
-- 74 technologies with queue, favorites, search and advisor suggestions
-- Land and sea units, commanders, equipment, ranks, live battles with tactics, sieges
+- Eleven ages, from Tribal to Information, each with its own buildings, streets, vehicles, soldiers and music
+- 183 technologies with queue, favorites, search and advisor suggestions
+- Land, sea and air units, commanders, equipment, ranks, live battles with tactics, sieges
+- Bombing raids, fallout, warheads, missile shields and four kinds of secret mission
 - Diplomacy by conversation and by deal builder, treaties, memory and reputation
 - Government, stability, taxes, market, loans, investments, events, wonders
 - Perks, objectives, achievements, chronicle, charts, map replay
@@ -14,13 +16,13 @@
 
 ## Partial
 
-- Four of twelve ages are playable
+- The Future and Space ages are previews only
 - Portrait phones are usable but cramped; landscape is better
 - Sound and music are simple and synthesized
 
 ## Tested
 
-- `npm test`: every technology, building, unit, government, perk and event choice used through real commands; a loaded save continues exactly like the original; scripted players in three worlds
+- `npm test`: every technology, building, unit, government, perk and event choice used through real commands; a loaded save continues exactly like the original; scripted players in three worlds and from four later starting ages; the strength of each age against the one before; raids, warheads and spies; more than a thousand lines of conversation
 - Screens viewed in a browser at desktop, small-window and phone sizes
 
 Not tested: a full campaign played by a person, Safari, and real phones.
@@ -34,10 +36,10 @@ Not tested: a full campaign played by a person, Safari, and real phones.
 
 - **three.js instead of PixiJS.** The design asked for terrain, lighting, shadows and camera movement, which are 3D problems.
 - **Simulation apart from display.** `src/sim` has no browser code, so tests and computer-only runs use the same rules as the game.
-- **Everything generated.** No image, model or sound files, so the whole game is under 1.5 MB and has no licensing questions beyond two open fonts.
+- **Everything generated.** No image, model or sound files, so the whole game is about 1.5 MB and has no licensing questions beyond two open fonts.
 
 ## Next tasks
 
 1. Watch a few new players and fix where they hesitate
 2. Add a gold sink for the first two ages
-3. Start the Renaissance: technologies, then units, then buildings
+3. Play-test the later ages with people, then decide on the Future Age

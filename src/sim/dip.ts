@@ -1,6 +1,7 @@
 import { Game, type Civ, type Deal, type Item } from './core';
+import { wealth } from '../data/ages';
 import { bump, tradeSlots, partners, techCost, canTech, learn, giveXp, RES, tradeValue } from './econ'; import { TECH } from '../data/techs'; import { warScore } from './war'; import { YEAR } from './core';
-const HALF: Record<string, number> = { betray: 2400, war: 1100, gift: 700, deal: 900, talk: 300, help: 1200, event: 700, land: 1000, peace: 600 };
+const HALF: Record<string, number> = { betray: 2400, war: 1100, gift: 700, deal: 900, talk: 300, help: 1200, event: 700, land: 1000, peace: 600, nuke: 1800, spy: 400 };
 export const memVal = (g: Game, m: { t: number; k: string; v: number }) => m.v * Math.pow(.5, (g.s.time - m.t) / (HALF[m.k] || 600));
 export function stats(g: Game, from: number, to: number) {
   const mem = g.s.ops[from + '>' + to] || [], A = g.civ(from), B = g.civ(to), p = g.pair(from, to); let pos = 0, neg = 0, tr = 0; for (const m of mem) { const v = memVal(g, m); if (v > 0) pos += v; else neg -= v; if (m.k === 'betray' || m.k === 'deal' || m.k === 'help') tr += v; }
@@ -32,15 +33,15 @@ export function legal(g: Game, from: number, to: number, it: Item): string {
 }
 /** Worth of an item to civ `me`, when it comes from (`recv`) or goes to `o`. */
 export function worth(g: Game, me: number, o: number, it: Item, recv: boolean): number {
-  const M = g.civ(me), P = g.persona(me), att = attitude(g, me, o), inc = Math.max(8, g.c(me).inc.gold + 6), sgn = recv ? 1 : -1; const need = (r: string) => M.res[r as 'gold'] < 60 * (M.age + 1) ? 1.5 : 1;
+  const M = g.civ(me), P = g.persona(me), att = attitude(g, me, o), inc = Math.max(8, g.c(me).inc.gold + 6), sgn = recv ? 1 : -1; const need = (r: string) => M.res[r as 'gold'] < 60 * wealth(M.age) ? 1.5 : 1;
   switch (it.k) {
     case 'gold': return sgn * it.n! * need('gold') * (recv ? 1 : 1.12); case 'res': return sgn * it.n! * .8 * need(it.r!) * (recv ? 1 : 1.25); case 'gpm': return sgn * it.n! * 32 * (recv ? .8 : 1.15);
     case 'tech': { const c = techCost(g, me, it.id!) / Math.sqrt(g.speedPace); return recv ? c * .8 * (P.branch[TECH[it.id!].branch] || 1) : -c * (1.05 - att * .004); }
     case 'trade': return tradeValue(g, me, o) * 9 * P.trade + (att - 4) * 1.6 - (g.s.time < 60 ? 0 : 0); case 'nap': return (att + 12) * 2.2 * P.peace + stats(g, me, o).fear * 1.4 - (P.war > 1 ? 30 : 0); case 'open': return (att - 8) * 1.6; case 'research': return (att - 5) * 2.4 + inc * 2;
     case 'ally': { const s = stats(g, me, o); return (att - 38) * 5 + (g.wars(me).length ? 60 : 0) + s.trust * .6 - 30 + (g.c(o).power > g.c(me).power * 1.3 ? 30 : 0) - (P.id === 'isolationist' ? 90 : 0) - g.wars(o).length * 60; }
     case 'peace': { const ws = warScore(g, me, o), dur = (g.s.time - g.pair(me, o).since) / YEAR, ratio = g.c(me).power / Math.max(5, g.c(o).power); return (ws > 0 ? -Math.min(110, ws * 4) + Math.max(0, ws - 30) * 5 : -ws * 5) - Math.max(-1, Math.min(1.5, ratio - 1)) * 45 + M.weary * 6 + dur * 22 * P.peace - 40 * P.war - (dur < 1.2 ? 90 : 0) + (g.wars(me).length - 1) * 60; }
-    case 'prov': { const y = g.geo.provs[it.n!], city = g.cityAt(it.n!); const v = (70 + g.s.provs[it.n!].dev * 40 + (y.res ? 60 : 0) + (city ? 300 + city.pop * 14 : 0)) * (1 + M.age * .8); return recv ? v * (g.geo.provs[it.n!].nb.some(n => g.s.provs[n].o === me) ? 1 : .35) : -v * 2; }
-    case 'war': return recv ? 60 * (1 + M.age) : -(160 * (1 + M.age) + attitude(g, me, it.to!) * 4 + (g.c(it.to!).power / Math.max(8, g.c(me).power)) * 200) / Math.max(.4, P.war); case 'map': return sgn * 18 * (1 + M.age); case 'join': return (att - 72) * 12 - (g.c(me).pop * 4);
+    case 'prov': { const y = g.geo.provs[it.n!], city = g.cityAt(it.n!); const v = (70 + g.s.provs[it.n!].dev * 40 + (y.res ? 60 : 0) + (city ? 300 + city.pop * 14 : 0)) * wealth(M.age) * .85; return recv ? v * (g.geo.provs[it.n!].nb.some(n => g.s.provs[n].o === me) ? 1 : .35) : -v * 2; }
+    case 'war': return recv ? 60 * wealth(M.age) : -(160 * wealth(M.age) + attitude(g, me, it.to!) * 4 + (g.c(it.to!).power / Math.max(8, g.c(me).power)) * 200) / Math.max(.4, P.war); case 'map': return sgn * 18 * wealth(M.age); case 'join': return (att - 72) * 12 - (g.c(me).pop * 4);
   }
 }
 const MUTUAL = new Set(['trade', 'nap', 'open', 'research', 'ally', 'peace', 'join']);
@@ -49,8 +50,8 @@ export function dealIssue(g: Game, d: Deal): string { if (!d.give.length && !d.g
 /** What would the AI add to make this fair? Returns a legal, acceptable counter-offer or null. */
 export function counter(g: Game, d: Deal): Deal | null {
   let v = evaluate(g, d); if (v >= 0) return d; const pl = g.civ(d.from), out: Deal = { ...d, give: [...d.give], get: [...d.get] }; const short = -v;
-  const maxG = Math.floor(pl.res.gold - d.give.filter(i => i.k === 'gold').reduce((s, i) => s + i.n!, 0)); const gold = Math.ceil(short / (g.civ(d.to).res.gold < 60 * (g.civ(d.to).age + 1) ? 1.5 : 1) / 5) * 5 + 5;
-  if (gold <= maxG && short < 3000 * (1 + pl.age)) { const e = out.give.findIndex(i => i.k === 'gold'); if (e >= 0) out.give[e] = { k: 'gold', n: out.give[e].n! + gold }; else out.give.push({ k: 'gold', n: gold }); if (evaluate(g, out) >= 0) return out; }
+  const maxG = Math.floor(pl.res.gold - d.give.filter(i => i.k === 'gold').reduce((s, i) => s + i.n!, 0)); const gold = Math.ceil(short / (g.civ(d.to).res.gold < 60 * wealth(g.civ(d.to).age) ? 1.5 : 1) / 5) * 5 + 5;
+  if (gold <= maxG && short < 3000 * wealth(pl.age)) { const e = out.give.findIndex(i => i.k === 'gold'); if (e >= 0) out.give[e] = { k: 'gold', n: out.give[e].n! + gold }; else out.give.push({ k: 'gold', n: gold }); if (evaluate(g, out) >= 0) return out; }
   const tech = Object.keys(pl.techs).filter(t => !legal(g, d.from, d.to, { k: 'tech', id: t }) && !d.give.some(i => i.id === t)).map(id => ({ id, w: worth(g, d.to, d.from, { k: 'tech', id }, true) })).filter(t => t.w >= short).sort((a, b) => a.w - b.w)[0]; if (tech) { out.give = [...d.give, { k: 'tech', id: tech.id }]; return out; }
   const per = Math.ceil(short / 25); if (per <= g.c(d.from).inc.gold * .6 && per > 0) { out.give = [...d.give, { k: 'gpm', n: per }]; if (evaluate(g, out) >= 0) return out; } return null;
 }
@@ -61,7 +62,7 @@ export function execDeal(g: Game, d: Deal): string {
     case 'war': declareWar(g, from.id, i.to!, to.id); break; case 'map': from.explored.forEach((x, k) => { if (x) to.explored[k] = 1; }); for (const m of from.met) if (!to.met.includes(m) && m !== to.id && g.civ(m).alive) { to.met.push(m); g.civ(m).met.push(to.id); bump(to, 'met', g.civ(m).kind === 'major' ? 1 : 0); } if (to.id === g.s.player) g.signal({ k: 'explore', prov: -1 }); break;
     case 'peace': makePeace(g, from.id, to.id); break; case 'join': { const small = from.kind === 'minor' ? from : to, big = small === from ? to : from; annex(g, big.id, small.id); break; } default: p.tr[i.k] = g.s.time; if (i.k === 'trade') { bump(A, 'trades'); bump(B, 'trades'); } if (i.k === 'ally') { bump(A, 'allies'); bump(B, 'allies'); } } };
   side(A, B, d.give); side(B, A, d.get); bump(A, 'deals'); bump(B, 'deals'); giveXp(g, A, 10); giveXp(g, B, 10); const names = [...d.give, ...d.get].filter(i => TREATY[i.k]).map(i => TREATY[i.k].name.toLowerCase());
-  const bonus = (by: number) => Math.min(9, 2 + Math.max(0, evaluate(g, d, by)) / (20 * (1 + g.civ(by).age))); const onlyGift = !d.get.length && !names.length; g.addMem(d.to, d.from, onlyGift ? 'gift' : 'deal', Math.min(26, bonus(d.to) * (onlyGift ? 2.2 + g.mod(d.from, 'giftPct') : 1)), onlyGift ? `${A.name} sent a gift` : `Signed an agreement with ${A.name}`); g.addMem(d.from, d.to, 'deal', 5, `Signed an agreement with ${B.name}`);
+  const bonus = (by: number) => Math.min(9, 2 + Math.max(0, evaluate(g, d, by)) / (20 * wealth(g.civ(by).age))); const onlyGift = !d.get.length && !names.length; g.addMem(d.to, d.from, onlyGift ? 'gift' : 'deal', Math.min(26, bonus(d.to) * (onlyGift ? 2.2 + g.mod(d.from, 'giftPct') : 1)), onlyGift ? `${A.name} sent a gift` : `Signed an agreement with ${A.name}`); g.addMem(d.from, d.to, 'deal', 5, `Signed an agreement with ${B.name}`);
   if (names.length) g.news('treaty', `${A.name} and ${B.name} signed: ${names.join(', ')}.`, { civ: A.id, big: false }); g.dirty = true; return '';
 }
 export function annex(g: Game, big: number, small: number) { const S = g.civ(small), B = g.civ(big); for (const c of Object.values(g.s.cities)) if (c.civ === small) { c.civ = big; c.orig = big; c.loyal = 80; c.auto = big !== g.s.player; } for (const a of Object.values(g.s.armies)) if (a.civ === small) a.civ = big; g.s.provs.forEach((p, i) => { if (p.o === small) g.setOwner(i, big); }); S.alive = false; bump(B, 'annexed'); giveXp(g, B, 50); g.news('treaty', `${S.name} chose to join ${B.name}.`, { big: big === g.s.player || g.knows(g.s.player, big), prov: S.capital, civ: big }); g.dirty = true; }

@@ -1,3 +1,4 @@
+import { TECHS } from './techs';
 import type { Mods, Cost } from './types';
 export interface PerkDef { id: string; name: string; branch: string; tier: number; mods: Mods; text: string }
 const k = (branch: string, rows: [string, string, Mods, string][]): PerkDef[] => rows.map(([id, name, mods, text], i) => ({ id, name, branch, tier: i, mods, text }));
@@ -22,6 +23,10 @@ export const GOVS: GovDef[] = [
   { id: 'empire', name: 'Empire', tech: 'empire', ruler: 'Emperor', mods: { atk: .1, armyCap: 3, claimPct: -.2, happy: -1 }, good: '+10% attack, larger armies, cheaper expansion.', bad: '-1 happiness. Conquered cities resent you longer.' },
   { id: 'feudal', name: 'Feudal Crown', tech: 'feudalism', ruler: 'Liege', mods: { upkeepPct: -.3, trainPct: .25, def: .08, researchPct: -.05 }, good: '-30% upkeep, faster training, +8% defense.', bad: '-5% research.' },
   { id: 'theocracy', name: 'Theocracy', tech: 'theology', ruler: 'High Priest', mods: { stability: 18, culturePct: .4, happy: 2, researchPct: -.1 }, good: '+18 stability, +40% culture, +2 happiness.', bad: '-10% research.' },
+  { id: 'constitutional', name: 'Constitutional Rule', tech: 'constitution', ruler: 'Chancellor', mods: { stability: 12, goldPct: .15, researchPct: .1, atk: -.05 }, good: '+12 stability, +15% gold, +10% research.', bad: '-5% attack.' },
+  { id: 'democracy', name: 'Democracy', tech: 'suffrage', ruler: 'President', mods: { goldPct: .2, researchPct: .15, happy: 4, trainPct: -.15 }, good: '+20% gold, +15% research, +4 happiness.', bad: 'Units train 15% slower; elections every few years.' },
+  { id: 'command', name: 'Command Economy', tech: 'wareconomy', ruler: 'Premier', mods: { orePct: .25, stonePct: .25, buildPct: .3, trainPct: .4, upkeepPct: -.2, happy: -3, goldPct: -.05 }, good: '+25% ore and stone, much faster building and training, -20% upkeep.', bad: '-3 happiness, -5% gold.' },
+  { id: 'technocracy', name: 'Technocracy', tech: 'opendata', ruler: 'Director', mods: { researchPct: .35, goldPct: .1, buildPct: .15, culturePct: -.15 }, good: '+35% research, +10% gold, +15% build speed.', bad: '-15% culture.' },
 ];
 GOVS[1].mods.researchPct = -.05;
 export const GOV: Record<string, GovDef> = Object.fromEntries(GOVS.map(x => [x.id, x]));
@@ -62,7 +67,7 @@ export const OBJECTIVES: ObjectiveDef[] = [
   o('o_prov10', 'medium', 'Control ten provinces', 'provs', 10, { xp: 60, food: 150, stone: 80 }, 'Claim, develop, repeat.', 'o_claim1', 0, 'world'),
   o('o_city3', 'medium', 'Establish three cities', 'cities', 3, { xp: 80, gold: 150 }, 'Cities need to be at least two provinces apart.', 'o_city2', 0, 'world'),
   o('o_met5', 'medium', 'Discover five civilizations', 'met', 5, { xp: 80, gold: 200 }, 'Raftcraft and Sailing open up the rest of the world.', 'o_meet1', 0, 'world'),
-  o('o_gov', 'medium', 'Adopt a new government', 'reforms', 1, { xp: 60, gold: 150 }, 'Research Kingship.', 'o_age1', 1, 'government'),
+  o('o_gov', 'medium', 'Adopt a new government', 'reforms', 1, { xp: 60, gold: 150 }, 'Research Kingship, then choose a government under Rule.', 'o_age1', 1, 'government'),
   o('o_naval', 'medium', 'Launch a warship', 'ships', 1, { xp: 40, wood: 150 }, 'Raftcraft opens the War Canoe in coastal cities.', 'o_unit1', 0, 'city'),
   o('o_wonder', 'long', 'Complete a world wonder', 'wonders', 1, { xp: 150, gold: 250 }, 'Only one civilization can finish each wonder.', 'o_tech10', 0, 'city'),
   o('o_pop50', 'medium', 'Reach a population of 5,000', 'pop', 50, { xp: 70, food: 250 }, 'More housing and more food.', 'o_build1', 0, 'city'),
@@ -81,11 +86,23 @@ export const OBJECTIVES: ObjectiveDef[] = [
   o('o_wonder3', 'long', 'Complete three wonders', 'wonders', 3, { xp: 300, gold: 1000 }, 'Specialize an industrial city.', 'o_wonder', 1, 'city'),
   o('o_prov30', 'long', 'Control thirty provinces', 'provs', 30, { xp: 300, gold: 1000 }, 'An empire, by any measure.', 'o_prov10', 1, 'world'),
   o('o_legend', 'long', 'Raise a Legendary unit', 'legends', 1, { xp: 300, gold: 800 }, 'Keep your best unit alive.', 'o_vet', 2, 'military'),
+  o('o_age4', 'long', 'Enter the Renaissance Age', 'age', 4, { xp: 320, gold: 2500 }, 'Learn twelve medieval technologies.', 'o_age3', 3, 'research'),
+  o('o_age5', 'long', 'Enter the Age of Exploration', 'age', 5, { xp: 350, gold: 3500 }, 'Learn nine Renaissance technologies.', 'o_age4', 4, 'research'),
+  o('o_age6', 'long', 'Enter the Industrial Age', 'age', 6, { xp: 380, gold: 5000 }, 'Steam changes everything.', 'o_age5', 5, 'research'),
+  o('o_age7', 'long', 'Enter the Great War Age', 'age', 7, { xp: 420, gold: 7500 }, 'Tanks, aircraft and trenches are waiting.', 'o_age6', 6, 'research'),
+  o('o_age8', 'long', 'Enter the World War Age', 'age', 8, { xp: 460, gold: 11000 }, 'Learn ten technologies of the Great War.', 'o_age7', 7, 'research'),
+  o('o_age9', 'long', 'Enter the Cold War Age', 'age', 9, { xp: 500, gold: 16000 }, 'Two keys, one button.', 'o_age8', 8, 'research'),
+  o('o_age10', 'long', 'Enter the Information Age', 'age', 10, { xp: 600, gold: 24000 }, 'Welcome to the present day.', 'o_age9', 9, 'research'),
+  o('o_tanks', 'medium', 'Build three tanks', 'tanks', 3, { xp: 150, ore: 3000 }, 'Research Landships, then build a Tank Works.', undefined, 7, 'city'),
+  o('o_air', 'medium', 'Raise three air wings', 'wings', 3, { xp: 150, gold: 4000 }, 'Research Powered Flight, then build an Airfield.', undefined, 7, 'city'),
+  o('o_raid', 'medium', 'Launch a bombing raid', 'raids', 1, { xp: 200, gold: 6000 }, 'Select an army with bombers during a war and choose Bomb.', 'o_air', 8, 'military'),
+  o('o_spy', 'medium', 'Complete a secret mission', 'spies', 1, { xp: 200, research: 4000 }, 'Research Espionage, then open a rival in Diplomacy.', undefined, 9, 'diplomacy'),
+  o('o_moon', 'long', 'Reach the Moon', 'moon', 1, { xp: 600, gold: 20000 }, 'Complete the Moonshot before anyone else.', undefined, 9, 'city'),
 ];
 export interface AchDef { id: string; name: string; stat: string; goal: number; text: string; medal: number }
 const a = (id: string, name: string, stat: string, goal: number, medal: number, text: string): AchDef => ({ id, name, stat, goal, medal, text });
 export const ACHIEVEMENTS: AchDef[] = [
-  a('a1', 'First Spark', 'techs', 1, 0, 'Learn a technology.'), a('a2', 'Well Read', 'techs', 20, 1, 'Learn 20 technologies.'), a('a3', 'Polymath', 'techs', 50, 2, 'Learn 50 technologies.'), a('a4', 'Nothing Left to Teach', 'techs', 74, 3, 'Learn every technology.'),
+  a('a1', 'First Spark', 'techs', 1, 0, 'Learn a technology.'), a('a2', 'Well Read', 'techs', 20, 1, 'Learn 20 technologies.'), a('a3', 'Polymath', 'techs', 50, 2, 'Learn 50 technologies.'), a('a4', 'Nothing Left to Teach', 'techs', TECHS.length, 3, 'Learn every technology.'),
   a('b1', 'Groundbreaking', 'built', 1, 0, 'Construct a building.'), a('b2', 'City Planner', 'built', 25, 1, 'Construct 25 buildings.'), a('b3', 'Skyline', 'built', 80, 2, 'Construct 80 buildings.'),
   a('c1', 'First Blood', 'wins', 1, 0, 'Win a battle.'), a('c2', 'Warlord', 'wins', 15, 1, 'Win 15 battles.'), a('c3', 'Undefeated in Memory', 'wins', 50, 2, 'Win 50 battles.'),
   a('d1', 'Curious', 'discoveries', 1, 0, 'Make a discovery.'), a('d2', 'Cartographer', 'discoveries', 10, 1, 'Make 10 discoveries.'), a('d3', 'Nothing Unseen', 'exploredPct', 95, 3, 'Explore 95% of the world.'),
@@ -95,5 +112,6 @@ export const ACHIEVEMENTS: AchDef[] = [
   a('h1', 'Conqueror', 'captures', 1, 1, 'Capture a city.'), a('h2', 'Empire Builder', 'cities', 10, 2, 'Rule ten cities.'), a('h3', 'Won Without a Sword', 'annexed', 2, 2, 'Win over two independent settlements peacefully.'),
   a('i1', 'Old Guard', 'veterans', 5, 1, 'Have five Veteran units.'), a('i2', 'They Sing About This One', 'legends', 1, 3, 'Raise a Legendary unit.'),
   a('j1', 'New Dawn', 'age', 1, 0, 'Enter the Ancient Age.'), a('j2', 'Marble and Iron', 'age', 2, 1, 'Enter the Classical Age.'), a('j3', 'Crown and Castle', 'age', 3, 2, 'Enter the Medieval Age.'),
+  a('j4', 'Loud Ideas', 'age', 4, 2, 'Enter the Renaissance Age.'), a('j5', 'Full Steam', 'age', 6, 2, 'Enter the Industrial Age.'), a('j6', 'The Atomic Age', 'age', 9, 3, 'Enter the Cold War Age.'), a('j7', 'Here and Now', 'age', 10, 3, 'Reach the present day.'), a('l1', 'Giant Leap', 'moon', 1, 3, 'Complete the Moonshot.'), a('l2', 'Now I Am Become', 'nuked', 1, 0, 'Use a nuclear weapon. History will not be kind.'), a('l3', 'Nobody Saw Anything', 'spies', 10, 2, 'Complete ten secret missions.'),
   a('k1', 'Long Peace', 'peaceYears', 40, 3, 'Keep the peace for 40 years.'), a('k2', 'Metropolis', 'bigCity', 60, 2, 'Grow one city to 6,000 people.'), a('k3', 'Betrayer', 'betrayals', 1, 0, 'Break a treaty. History noticed.'), a('k4', 'Sovereign', 'victory', 1, 3, 'Win a campaign.'),
 ];

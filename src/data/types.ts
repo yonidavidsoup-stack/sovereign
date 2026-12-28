@@ -3,8 +3,8 @@ export type Cost = Partial<Record<ResId, number>>;
 export type Mods = Record<string, number>;
 export type Branch = 'military' | 'economy' | 'science' | 'civics' | 'diplomacy' | 'government';
 export interface TechDef { id: string; name: string; branch: Branch; age: number; cost: number; pre: string[]; mods?: Mods; text: string; art: string }
-export type UnitCls = 'melee' | 'spear' | 'ranged' | 'mounted' | 'siege' | 'support' | 'recon' | 'naval';
-export interface UnitLook { arm?: string; shield?: number; armor?: number; helm?: number; mount?: string; engine?: string; ship?: string; cloak?: boolean }
+export type UnitCls = 'melee' | 'spear' | 'ranged' | 'mounted' | 'siege' | 'support' | 'recon' | 'naval' | 'air';
+export interface UnitLook { arm?: string; shield?: number; armor?: number; helm?: number; mount?: string; engine?: string; ship?: string; cloak?: boolean; veh?: string; green?: boolean; pack?: boolean; drone?: boolean }
 export interface UnitDef {
   id: string; name: string; cls: UnitCls; age: number; tech?: string; bld?: string; atk: number; def: number; hp: number; speed: number; range: number; morale: number;
   cost: Cost; upkeep: { gold: number; food: number }; time: number; up?: string; abil: string[]; text: string; look: UnitLook; elite?: boolean; needs?: string

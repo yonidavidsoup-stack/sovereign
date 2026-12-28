@@ -12,9 +12,10 @@ The game runs in real time with pause and speeds from half to 8x. A month is 4 s
 
 1. **Land.** Scouts reveal the map and find sites with rewards. Provinces are claimed with gold and food, then developed.
 2. **Cities.** Buildings go on plots. Neighbors matter: green plots suit a building. Buildings need workers, workers need homes and food. A governor can run a city.
-3. **Research.** One tree across four ages. Learning enough of an age and paying its cost opens the next.
+3. **Research.** One tree across eleven ages. Learning enough of an age and paying its cost opens the next.
 4. **Rivals.** Leaders have personalities, remember what you did, and judge offers by what they are worth to them.
 5. **War.** Armies move province to province. In battle, tactics beat each other in a ring: Charge beats Flank, Flank beats Volley, Volley beats Hold, Hold beats Charge. Units earn ranks and commanders earn skills.
+   From the Great War on, bombers raid without a battle and flak or fighters shoot back. Warheads need the Atomic Bomb technology and a silo. The first nation to use one is hated for it, and a nation with warheads answers.
 6. **Legacy.** Experience gives perks; objectives, achievements and a chronicle record the campaign, and the map can be replayed.
 
 ## Fairness

@@ -1,3 +1,4 @@
+import { TECHS2 } from './modern';
 import type { TechDef, Branch, Mods } from './types';
 const t = (id: string, name: string, branch: Branch, age: number, cost: number, pre: string, art: string, text: string, mods?: Mods): TechDef =>
   ({ id, name, branch, age, cost, pre: pre ? pre.split(' ') : [], art, text, mods });
@@ -81,6 +82,7 @@ export const TECHS: TechDef[] = [
   t('feudalism', 'Feudalism', 'government', 3, 2200, 'empire', 'p:shield', 'Opens the Feudal Crown government. Units cost less to keep.', { upkeepPct: -.15 }),
   t('theology', 'Theology', 'government', 3, 2200, 'philosophy monuments', 'b:cathedral', 'Opens the Cathedral and the Theocracy government.', { stability: 5 }),
   t('chancery', 'Chancery', 'diplomacy', 3, 2200, 'oaths', 'p:seal', 'Professional diplomats. Opens the Hall of Voices wonder.', { diplo: 12 }),
+  ...TECHS2,
 ];
 export const TECH: Record<string, TechDef> = Object.fromEntries(TECHS.map(x => [x.id, x]));
 export const BRANCHES: { id: Branch; name: string; color: string }[] = [

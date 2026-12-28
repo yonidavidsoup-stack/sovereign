@@ -1,3 +1,4 @@
+import { BUILDINGS2 } from './modern';
 import type { BuildingDef } from './types';
 const b = (x: BuildingDef) => x;
 export const BUILDINGS: BuildingDef[] = [
@@ -40,6 +41,7 @@ export const BUILDINGS: BuildingDef[] = [
   b({ id: 'colossus', name: 'The Sun Colossus', cat: 'Wonder', age: 2, tech: 'arches', cost: { stone: 900, ore: 500, gold: 400 }, time: 110, jobs: 0, max: 1, wonder: true, happy: 3, yields: { gold: 20, culture: 14 }, mods: { goldPct: .12, atk: .05 }, text: 'Bronze, taller than reason. +12% gold, and soldiers stand straighter.' }),
   b({ id: 'voices', name: 'Hall of a Thousand Voices', cat: 'Wonder', age: 3, tech: 'chancery', cost: { stone: 2400, wood: 1800, gold: 1800 }, time: 140, jobs: 0, max: 1, wonder: true, happy: 4, yields: { culture: 30 }, mods: { diplo: 25, stability: 10 }, text: 'Every nation has a seat. World leaders think better of you.' }),
   b({ id: 'citadel', name: 'The Crown Citadel', cat: 'Wonder', age: 3, tech: 'castles', cost: { stone: 3200, ore: 900, gold: 1500 }, time: 150, jobs: 0, max: 1, wonder: true, defense: 300, yields: { culture: 24 }, mods: { def: .12, cityDef: .4 }, text: 'Never taken. All units defend 12% better, all cities 40%.' }),
+  ...BUILDINGS2,
 ];
 export const BLD: Record<string, BuildingDef> = Object.fromEntries(BUILDINGS.map(x => [x.id, x]));
 export const FOCUSES: Record<string, { name: string; text: string; mods: Record<string, number> }> = {
