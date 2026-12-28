@@ -1,0 +1,9 @@
+import { store } from '../store'; import { Btn, RIcon, T, Toggle, tip } from './kit'; import { HELP, helping, type HelpId } from '../sim/helpers';
+/** Switches for everything that can run by itself. */
+export function Helpers() { const g = store.game!, c = g.player; return <div className="col" style={{ gap: 7 }}>{(Object.keys(HELP) as HelpId[]).map(k => <div key={k} {...tip(() => <T h={HELP[k].name}>{HELP[k].text}</T>)}><Toggle v={helping(g, c, k)} on={v => store.do({ c: 'help', k, on: v })}>{HELP[k].name}</Toggle></div>)}</div>; }
+/** The first question of every game: how much of it do you want to run yourself? */
+export function StartChoice() {
+  const pick = (all: boolean) => { for (const k of Object.keys(HELP) as HelpId[]) store.do({ c: 'help', k, on: all }, true); store.savePrefs({ simple: all }); store.set({ modal: null }); }; const last = store.prefs.simple;
+  return <div className="veil"><div className="pan modal" role="dialog" aria-modal="true" style={{ width: 'min(760px,100%)' }}><h2>How do you want to play?</h2><p className="mu">You can change this at any time under "Runs by itself" on the right side of the map.</p><div className="starts"><button className={'start' + (last !== false ? ' best' : '')} onClick={() => pick(true)}><RIcon r="stability" s={56} /><b>Keep it simple</b><p>Your people build the cities, choose research, trade and explore by themselves. You make the big decisions: land, friends, enemies, wonders and new ages.</p><span className="tag">Best for a first game</span></button><button className={'start' + (last === false ? ' best' : '')} onClick={() => pick(false)}><RIcon r="power" s={56} /><b>I decide everything</b><p>Every building, technology, deal and scout waits for your order. There is more to do, and more to get right.</p></button></div></div></div>;
+}
+export { Btn };

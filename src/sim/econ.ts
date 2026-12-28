@@ -205,7 +205,7 @@ export function econStep(g: Game) {
     const j = P.job; if (!j) return; if (!s.civs[j.civ].alive || (j.k !== 'claim' && P.o !== j.civ) || (j.k === 'claim' && P.o >= 0)) { P.job = null; return; } j.p += DT; if (j.p < j.t) return; P.job = null; const c = s.civs[j.civ];
     if (j.k === 'claim') { g.setOwner(i, j.civ); bump(c, 'claims'); giveXp(g, c, 5); if (c.id === s.player) g.signal({ k: 'claimed', prov: i }); if (P.site && P.site !== 'raiders') discover(g, j.civ, i); }
     else if (j.k === 'dev') { P.dev++; bump(c, 'devs'); giveXp(g, c, 4); g.dirty = true; g.signal({ k: 'dev', prov: i, civ: j.civ }); }
-    else { const syl = syllables(c); const city = makeCity(g, j.civ, i, nameCity(g, c, syl), 3 + (g.mod(j.civ, 'newCityPop')) + c.age * 2); if (c.id !== s.player) city.auto = true; bump(c, 'founded'); giveXp(g, c, 25); g.news('city', `${c.name} founded the city of ${city.name}.`, { big: c.id === s.player, prov: i, civ: c.id }); g.signal({ k: 'city', prov: i, civ: j.civ, city: city.id }); }
+    else { const syl = syllables(c); const city = makeCity(g, j.civ, i, nameCity(g, c, syl), 3 + (g.mod(j.civ, 'newCityPop')) + c.age * 2); if (c.id !== s.player || c.help?.city) city.auto = true; bump(c, 'founded'); giveXp(g, c, 25); g.news('city', `${c.name} founded the city of ${city.name}.`, { big: c.id === s.player, prov: i, civ: c.id }); g.signal({ k: 'city', prov: i, civ: j.civ, city: city.id }); }
   });
   for (const c of Object.values(s.cities)) cityStep(g, c, f);
 }

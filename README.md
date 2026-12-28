@@ -15,6 +15,7 @@ A 3D strategy game that runs in the browser. Lead a people from a circle of tent
 - Alliances with a character of their own: speak to all your allies at once, ask them to defend a city, attack one, share a plan or send supplies, and they really do it, or say why not
 - A panel that says what is going on, why, and what to do next, and a searchable guide to the whole game
 - Army groups that travel together, standing orders, and the odds before you attack
+- One-press trading, haggling over the big deals, a war room that shows your chances, and helpers that run whatever you do not want to
 - Demand tribute, raid enemy land, sack or win over the cities you take, or save up for wonders and great works
 - Battles you can watch and steer, or leave to a commander
 - Five ways to win, five campaign lengths, four difficulties, and sandbox, peaceful and observer modes

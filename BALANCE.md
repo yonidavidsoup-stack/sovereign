@@ -56,3 +56,15 @@ Research in the Classical and Medieval ages was made cheaper after these runs sh
 - A player who neither expands nor recruits still piles up gold. Rivals, who spend sensibly, hold 1,000 to 3,000 in the second and third ages.
 - Peaceful peoples with one city fall about an age behind.
 - The first major war against the player usually comes between minutes 19 and 29.
+
+## Trading technologies, tribute and raids
+
+Measured with `npm run playtest`, 18 to 24 minutes per game.
+
+- **Technologies as a source of gold.** The first version of the trade table let the builder buy a technology once and sell it to everybody: 89,000 gold in 24 minutes. A nation now needs 480 seconds after a lesson before the same teacher can teach it again. Sales fell to 6,000 to 8,500 gold in 18 minutes.
+- **Price.** Nations ask 1.3 times the research cost, less when they like you.
+- **Tribute.** Each nation that paid lately makes the others harder to scare. Income from it fell from about 10,000 to about 3,500 gold per game.
+- **Raids.** A province paid 150 to 190 gold, and a whole raiding campaign brought 1,000 to 2,900 gold. That was too little for the risk, so loot went up by 60%, and each pillage takes 1.5 off the raider's own war weariness.
+- **Haggling.** The leader opens 26 to 40% above the usual price and has a hidden limit below it. In tests, a patient buyer paid 80% of the usual price, and silly offers never led to a deal.
+- **Commander.** In 32 battles between four kinds of army, the commander won 14, and always charging or always shooting won 8 each.
+- **Lone soldiers.** In one 18-minute game, 109 of 120 battles were lost, nearly all of them single soldiers on their way to join an army who walked into a whole enemy army. Soldiers on their way through now stop before a much stronger enemy.

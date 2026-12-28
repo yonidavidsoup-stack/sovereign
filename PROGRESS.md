@@ -8,7 +8,13 @@
 - 183 technologies with queue, favorites, search and advisor suggestions
 - Land, sea and air units, commanders, equipment, ranks, live battles with tactics, sieges
 - Bombing raids, fallout, warheads, missile shields and four kinds of secret mission
-- Diplomacy by conversation and by deal builder, treaties, memory and reputation
+- Diplomacy by conversation, treaties, memory and reputation
+- Trade table: every deal leaders would sign now, with its price and one button; one button for all free agreements; a builder for special offers
+- Haggling over big deals: offers, patience, flattery, walking out, counter-ideas, in the leader's own manner
+- War room: for each nation, attack a city, raid or demand tribute, with the odds and the loot
+- Helpers for cities, research, trade and scouts, offered at the start of every game
+- Battles led by a commander unless the player takes over
+- A notice when a newer version of the game is out
 - Alliance council: allies answer in character, send armies and supplies, warn, ask for help and react to battles
 - Situation panel with reasons and next steps, event log, searchable guide
 - Army groups, joint arrival, standing orders (wait, guard, hunt, raid, generals decide), odds before an attack, warnings about enemies at sea, a muster point for new soldiers
@@ -16,7 +22,7 @@
 - Loyalty through garrisons and gifts, with warnings before a city rebels or a civil war begins
 - Saving up for a building or upgrade, great works, feasts, and storehouse limits
 - Advice that can be put away for five minutes
-- Research as a short list of explained choices, or as the full tree
+- Research by goal ("what do you want most?"), as a short list of explained choices, or as a board with one age at a time
 - Government, stability, taxes, market, loans, investments, events, wonders
 - Perks, objectives, achievements, chronicle, charts, map replay
 - Saves: automatic, manual, export and import

@@ -22,7 +22,7 @@ The game runs in real time with pause and speeds from half to 8x. A month is 4 s
 
 ## Clarity
 
-The world screen always says what is happening, why, and up to a few useful next steps. Every attack shows its odds first. Research opens as a short list of choices with reasons; the full tree is one click away.
+The world screen always says what is happening, why, and up to a few useful next steps. Every attack shows its odds first. Research opens with one question, what do you want most, and a short list of choices with reasons; the board of all technologies shows one age at a time. Anything that takes several clicks should also exist as one button that says what it will do: the trade table and the war room are built that way. Whatever a player does not enjoy can run by itself. Big deals are the exception to one press: there, bargaining is the fun, and it is always optional.
 
 ## Two ways to play
 

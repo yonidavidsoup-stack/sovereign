@@ -6,6 +6,10 @@
 - Ages 4 to 10 live in `src/data/modern.ts`, `src/sim/modern.ts` and `src/render/modern.ts`. `LAST_AGE` in `src/data/ages.ts` is the last playable one.
 - In development the console has `dev` (store, sheet of models) and `war(age, mine, theirs)`, which stages a battle.
 - Allies: `src/sim/ally.ts` decides and acts, `src/data/allyvoices.ts` holds the words. An ally must never promise something `applyFx` does not do.
+- Trade table: `src/sim/market.ts`, shown by `src/ui/trade.tsx`. War room: `src/sim/warplan.ts` and `src/ui/warroom.tsx`. Both only read the game; what they offer must be accepted by `exec` as shown (`scripts/easy.ts` checks this).
+- Haggling: rules in `src/sim/bargain.ts`, lines in `src/data/haggling.ts`, screen in `src/ui/bargain.tsx`. Only deals above `bigSum` can be haggled over; small ones stay one press.
+- Helpers that run by themselves: `src/sim/helpers.ts`, carried out in `delegated` in `ai.ts`.
+- `vite build` writes `version.json`; `src/version.ts` compares it to notice a newer build. It asks only the game's own address.
 - Threats, pillage and sacking: `src/sim/plunder.ts`. Saving up and great works: `src/sim/plans.ts`.
 - `npm run playtest` plays as Nabu-Ezer and as Temur, and prints stockpiles, waits, refused orders and how long each advice was showing. Use it before and after rule changes.
 - Advice, odds and explanations: `src/sim/advice.ts`. The guide is `src/ui/guide.tsx`; update it when a rule or shortcut changes.

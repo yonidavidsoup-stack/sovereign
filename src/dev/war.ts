@@ -2,7 +2,7 @@
 import { store } from '../store'; import { DEFAULTS } from '../sim/engine'; import * as E from '../sim/econ'; import { declareWar } from '../sim/dip'; import type { Army, Civ } from '../sim/core'; import { stage } from '../render/stage';
 const nap = (n: number) => new Promise(r => setTimeout(r, n));
 export async function war(age: number, mine: string[], theirs: string[], wait = 5000, seed = 4242) {
-  store.start({ ...DEFAULTS, seed, culture: 'aurelia', startAge: age, events: false }); await nap(1200);
+  store.start({ ...DEFAULTS, seed, culture: 'aurelia', startAge: age, events: false }); store.set({ modal: null }); await nap(1200);
   const g = store.game!, me = g.s.player, F = g.s.civs.find(x => x.alive && x.kind === 'major' && x.id !== me)!, ct = g.c(me).cities[0], sea = E.newUnit(g, g.player, mine[0], ct) && /naval/.test((await import('../data/units')).UNIT[mine[0]].cls);
   const ok = (n: number) => sea ? !g.geo.provs[n].land && !Object.values(g.s.armies).some(a => a.prov === n) : g.geo.provs[n].land && !g.cityAt(n); let near = -1, far = -1;
   for (const p of g.geo.provs) if (ok(p.id) && (sea || p.nb.includes(ct.prov))) { const n = p.nb.find(ok); if (n !== undefined) { near = p.id; far = n; break; } }

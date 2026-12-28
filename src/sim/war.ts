@@ -40,6 +40,8 @@ export function moveStep(g: Game) {
     if (!a.path.length) { if (a.join) { joinUp(g, a); if (!g.s.armies[a.id] || a.path.length) continue; } heal(g, a); if (a.hold > 0) a.hold -= DT; else occupy(g, a); continue; }
     if (a.delay) { a.delay = Math.max(0, a.delay - DT); if (a.delay > 0) continue; delete a.delay; }
     const to = a.path[0]; if (!canEnter(g, a, to)) { a.path = []; a.prog = 0; if (a.civ === g.s.player) g.news('unit', `${a.name} stopped: the way ahead is closed.`, { hist: false }); continue; }
+    // soldiers on their way through, or on their way to join others, do not walk into a much stronger army by themselves
+    if (!a.prog && a.civ === g.s.player && (a.join || a.path.length > 1) && !isScout(a) && !isFleet(a) && g.c(a.civ).vis[to] && !g.s.battles.some(b => b.prov === to && !b.over)) { const f = Object.values(g.s.armies).filter(o => o.prov === to && !isScout(o) && g.hostile(a.civ, o.civ)).reduce((s, o) => s + g.armyPower(o), 0); if (f > g.armyPower(a) * 1.6) { a.path = []; delete a.delay; delete a.join; g.news('unit', `${a.name} stopped: a stronger enemy is in the way.`, { hist: false, prov: a.prov }); continue; } }
     a.prog += DT / legTime(g, a, to); if (a.prog < 1) continue; a.prog = 0; a.prov = to; a.path.shift(); arrive(g, a);
   }
 }
@@ -109,9 +111,11 @@ function strike(g: Game, b: Battle, S: Side, T: Side, atkIsA: boolean) {
     const inspireT = foes.some(q => !q.dead && UNIT[q.u.t].abil.includes('inspire')); const y = g.rng.pick(pool); hit(y, 1); if (d.abil.includes('trample')) { T.morale -= 1.5; const z = pool.find(q => q !== y && !q.dead); if (z) hit(z, .45); }
   }
 }
+/** The tactic that suits this side's soldiers best against what the other side is doing. */
+export function bestTactic(b: Battle, S: Side, T: Side): string { const l = alive(S), n = Math.max(1, l.length), part = (f: (u: BUnit) => boolean) => l.filter(f).length / n, far = part(x => UNIT[x.u.t].range > 0 && isBack(x)), ride = part(x => UNIT[x.u.t].cls === 'mounted'), atk = S === b.a, wall = atk && b.wall > 0; const w: Record<string, number> = { charge: .18 * (1 - far) - .04, flank: .3 * ride, volley: .28 * far, hold: wall ? -.2 : atk ? -.1 : .09 }; for (const k in w) { if (COUNTER[k] === T.tactic) w[k] += .14; if (COUNTER[T.tactic] === k) w[k] -= .14; } return Object.keys(w).sort((a, b) => w[b] - w[a])[0]; }
 export function battleRound(g: Game, b: Battle) {
   b.hits.length = 0; b.round++; strike(g, b, b.a, b.d, true); strike(g, b, b.d, b.a, false); if (b.round > 60) { b.a.morale -= 4; }
-  for (const [S, T] of [[b.a, b.d], [b.d, b.a]] as [Side, Side][]) { if (S.cool > 0) S.cool--; if (S.civ !== g.s.player && S.cool <= 0 && b.round % 6 === 5 && COUNTER[T.tactic] === S.tactic && g.rng.chance(.45)) { S.tactic = Object.keys(COUNTER).find(k => COUNTER[k] === T.tactic)!; S.cool = 6; } if (S.civ !== g.s.player && !S.rally && S.morale < 25 && S.cmd) { S.rally = true; S.morale += 18; } }
+  for (const [S, T] of [[b.a, b.d], [b.d, b.a]] as [Side, Side][]) { if (S.cool > 0) S.cool--; if (S.civ === g.s.player && !S.hand) { if (S.cool <= 0 && b.round % 5 === 3) { const k = bestTactic(b, S, T); if (k !== S.tactic) { S.tactic = k; S.cool = 6; b.factors = factors(g, b); } } if (!S.rally && S.morale < 25) { S.rally = true; S.morale += 16 + (cmdOf(g, S)?.lv || 0) * 2; } } if (S.civ !== g.s.player && S.cool <= 0 && b.round % 6 === 5 && COUNTER[T.tactic] === S.tactic && g.rng.chance(.45)) { S.tactic = Object.keys(COUNTER).find(k => COUNTER[k] === T.tactic)!; S.cool = 6; } if (S.civ !== g.s.player && !S.rally && S.morale < 25 && S.cmd) { S.rally = true; S.morale += 18; } }
   const unbreak = (s: Side) => alive(s).some(x => UNIT[x.u.t].abil.includes('unbreak')); const ad = !alive(b.a).length || (b.a.morale <= 0 && !(unbreak(b.a) && b.a.morale > -25)), dd = !alive(b.d).length || (b.d.morale <= 0 && !(unbreak(b.d) && b.d.morale > -25) && !(b.city && b.wall > 0));
   if (ad || dd) endBattle(g, b, dd && (!ad || b.d.morale < b.a.morale) ? 'a' : 'd');
 }
