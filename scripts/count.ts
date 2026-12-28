@@ -1,0 +1,3 @@
+/** Prints how much content the data files hold. */
+import { TECHS } from '../src/data/techs'; import { UNITS } from '../src/data/units'; import { BUILDINGS } from '../src/data/buildings'; import { AGES, LAST_AGE } from '../src/data/ages'; import { EVENTS } from '../src/data/events'; import { GOVS, PERKS, OBJECTIVES, ACHIEVEMENTS } from '../src/data/progress'; import { CULTURES } from '../src/data/civs';
+console.log({ playableAges: LAST_AGE + 1, listedAges: AGES.length, techs: TECHS.length, units: UNITS.length, buildings: BUILDINGS.filter(b => !b.wonder).length, wonders: BUILDINGS.filter(b => b.wonder).length, events: EVENTS.length, governments: GOVS.length, perks: PERKS.length, objectives: OBJECTIVES.length, achievements: ACHIEVEMENTS.length, civs: CULTURES.length });

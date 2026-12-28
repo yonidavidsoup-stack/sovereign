@@ -1,0 +1,2 @@
+import { createRoot } from 'react-dom/client'; import '@fontsource/marcellus/latin-400.css'; import '@fontsource/alegreya-sans/latin-500.css'; import '@fontsource/alegreya-sans/latin-700.css'; import '@fontsource/alegreya-sans/latin-500-italic.css'; import './ui/style.css'; import { App } from './ui/app'; import { portal } from './portal';
+portal.init().then(() => { createRoot(document.getElementById('root')!).render(<App />); portal.loaded(); });
