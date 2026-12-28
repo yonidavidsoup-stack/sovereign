@@ -1,4 +1,5 @@
 import { Game, YEAR, gentle, type Army, type City, type Civ, type Deal, type Item } from './core'; import * as E from './econ'; import * as W from './war'; import * as D from './dip'; import { exec, EQUIP_COST, upgradeCost, INVEST, investCost } from './commands';
+import { fleetThink } from './sea';
 import { BUILDINGS, BLD } from '../data/buildings'; import { UNIT, UNITS } from '../data/units'; import { TECHS, TECH } from '../data/techs'; import { AGES, LAST_AGE, wealth, might } from '../data/ages'; import { aiModern } from './modern'; import { PERKS, GOVS } from '../data/progress'; import { pillageIssue } from './plunder'; import { greatWork, workCost } from './plans'; import type { ResId } from '../data/types';
 const isAI = (g: Game, c: Civ) => c.id !== g.s.player || g.s.settings.mode === 'observer';
 const PB: Record<string, string> = { military: 'Military', economy: 'Economy', science: 'Science', civics: 'Production', diplomacy: 'Diplomacy', government: 'Culture' };
@@ -62,7 +63,7 @@ function armies(g: Game, c: Civ, list: Army[]) {
     if (a.battle || a.hold > 0 || !g.s.armies[a.id]) continue; if (W.isScout(a)) { if (!a.path.length && budget-- > 0) explore(g, c, a); continue; } if (a.path.length) { const nx = a.path[0], tp = threat.get(nx); if (tp && tp > g.armyPower(a) * 1.35) { a.path = []; a.prog = 0; } else continue; }
     const pw = g.armyPower(a), hp = a.units.reduce((s, u) => s + u.hp, 0) / a.units.length; if (c.kind === 'minor') continue; const fleet = W.isFleet(a);
     const lent = c.req?.a.includes(a.id) ? c.req : null; const buddy = a.mode || lent ? undefined : list.find(b => b !== a && !b.mode && !c.req?.a.includes(b.id) && b.prov === a.prov && !b.battle && !b.path.length && !W.isScout(b) && W.isFleet(b) === fleet && b.units.length + a.units.length <= g.armyCap(me)); if (buddy && !exec(g, me, { c: 'merge', a: a.id, b: buddy.id })) continue;
-    const go = (p: number) => { if (budget-- > 0) W.order(g, a, p); }; if (fleet) { if (g.rng.chance(.3)) { const t = P[a.prov].nb.filter(n => W.canEnter(g, a, n)); if (t.length) go(g.rng.pick(t)); } continue; }
+    const go = (p: number) => { if (budget-- > 0) W.order(g, a, p); }; if (fleet) { if (budget > 0 && g.rng.chance(.4)) { budget--; fleetThink(g, a, a.mode); } continue; }
     const home = cities.reduce((b, x) => dist(x.prov, a.prov) < dist(b.prov, a.prov) ? x : b); if (hp < .5) { if (a.prov !== home.prov) go(home.prov); continue; }
     // 1. defend home ground
     let best: { p: number; w: number } | null = null; for (const [p, tp] of threat) { if (!P[p].land) continue; const own = g.s.provs[p].o === me, d = dist(p, a.prov); if ((own || P[p].nb.some(n => g.cityAt(n)?.civ === me)) && pw > tp * .9 && d < 70) { const w = 60 - d + (own ? 20 : 0); if (!best || w > best.w) best = { p, w }; } }

@@ -1,4 +1,5 @@
 import { Game, YEAR, type City, type Civ, type Council, type CouncilMsg } from './core';
+import { provName } from './places';
 import { attitude } from './dip'; import { eta, findPath, isFleet, isScout, order, warScore } from './war'; import { normalize, talk, type Reply } from './talk'; import { ALLY, TEMPERS, type AllyVoice } from '../data/allyvoices'; import { might, wealth } from '../data/ages'; import { TERRAIN_INFO } from './worldgen'; import { SITES } from '../data/events'; import type { ResId } from '../data/types'; import { BLUFF, takeTribute } from './plunder';
 /** Allies: what they say to you, what they really do for you, and the council where they all talk at once.
  *  Every promise made in words is backed by an effect, applied by applyFx() after the reply. */
@@ -6,7 +7,7 @@ export type Fx = { k: 'req'; ord: 'defend' | 'attack'; p: number; a: number[] } 
 
 // ---------------------------------------------------------------- the map in words
 export function placeName(g: Game, p: number): string {
-  const c = g.cityAt(p); if (c) return c.name; const P = g.geo.provs[p], s = g.s.provs[p]?.site; if (s && g.player.explored[p] && SITES[s]) return SITES[s].name.toLowerCase().replace(/^/, 'the '); let b: City | null = null, bd = 60; for (const c of Object.values(g.s.cities)) { if (!g.player.explored[c.prov]) continue; const q = g.geo.provs[c.prov], d = Math.hypot(q.x - P.x, q.z - P.z); if (d < bd) { bd = d; b = c; } } return b ? `the ${TERRAIN_INFO[P.terrain].name.toLowerCase()} near ${b.name}` : `the ${TERRAIN_INFO[P.terrain].name.toLowerCase()}`;
+  const c = g.cityAt(p); if (c) return c.name; const P = g.geo.provs[p], s = g.s.provs[p]?.site; if (s && g.player.explored[p] && SITES[s]) return SITES[s].name.toLowerCase().replace(/^/, 'the '); void P; return provName(g, p);
 }
 /** Rough strength waiting in a province for someone who attacks it: armies there plus the city's own defenders. */
 export function guardOf(g: Game, by: number, p: number) { let d = 0; for (const a of Object.values(g.s.armies)) if (a.prov === p && g.hostile(by, a.civ) && !isScout(a)) d += g.armyPower(a); const c = g.cityAt(p); if (c && g.hostile(by, c.civ)) d += 13 * might(g.civ(c.civ).age) * Math.min(6, 1 + c.pop / 9) + (g.ct[c.id]?.def || 0) * c.wall * .3; return d; }

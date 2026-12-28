@@ -25,8 +25,9 @@
 - Research by goal ("what do you want most?"), as a short list of explained choices, or as a board with one age at a time
 - Government, stability, taxes, market, loans, investments, events, wonders
 - Perks, objectives, achievements, chronicle, charts, map replay
-- Saves: automatic, manual, export and import
-- Settings for graphics, sound, tips and autosave; resolution drops by itself when frames are slow
+- One lasting world that opens and keeps itself: no save or load menus, supplies gathered while you are away, a new home after defeat, a victory that is not the end, and starting over only from Settings (the old world is put aside, not deleted)
+- A name for every place, price tags for land on the map, trade roads you can read, and fleets with real jobs
+- Settings for graphics, sound and tips; resolution drops by itself when frames are slow
 
 ## Partial
 
