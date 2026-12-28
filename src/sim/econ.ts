@@ -1,4 +1,5 @@
-import { Game, MONTH, DT, GRID, MID, type City, type Civ, type CityCache, type Unit, type PlacedB } from './core';
+import { goalStep } from './plans'; import { isFleet, isScout, order } from './war';
+import { Game, MONTH, DT, GRID, MID, type Army, type City, type Civ, type CityCache, type Unit, type PlacedB } from './core';
 import { BLD, FOCUSES } from '../data/buildings'; import { TECH, TECHS } from '../data/techs'; import { UNIT } from '../data/units'; import { AGES, LAST_AGE, wealth } from '../data/ages'; import { RESOURCES } from '../data/events';
 import { TERRAIN_INFO } from './worldgen'; import type { Cost, ResId } from '../data/types'; import { GOV } from '../data/progress'; import { VOICES } from '../data/voices';
 const firstWords = (o: Civ) => (VOICES[o.culture] || VOICES.m0).meet;
@@ -80,11 +81,16 @@ export function provYield(g: Game, p: number, civ: number): Record<string, numbe
   for (const [k, v] of Object.entries(TERRAIN_INFO[G.terrain].y)) if (k !== 'ore' || C.techs.copper) y[k] = v * lv;
   if (m.grassFood && (G.terrain === 'grass' || G.terrain === 'plains')) y.food = (y.food || 0) + m.grassFood * lv; if (m.desertGold && G.terrain === 'desert') y.gold = (y.gold || 0) + m.desertGold; if (m.tundraFood && G.terrain === 'tundra') y.food = (y.food || 0) + m.tundraFood;
   if (G.res) { const r = RESOURCES[G.res]; if (!r.tech || C.techs[r.tech]) for (const k in r.yields) y[k] = (y[k] || 0) + r.yields[k] * (.8 + P.dev * .4); }
-  if (P.dev) y.gold = (y.gold || 0) + P.dev * .7; return y;
+  if (P.dev) y.gold = (y.gold || 0) + P.dev * .7; if ((P.raid || 0) > g.s.time) for (const k in y) y[k] *= .35; return y;
 }
 export const tradeValue = (g: Game, a: number, b: number) => { const ia = g.c(a), ib = g.c(b); if (!ia || !ib) return 0; const d = Math.hypot(g.geo.provs[g.civ(a).capital]?.x - g.geo.provs[g.civ(b).capital]?.x || 0, g.geo.provs[g.civ(a).capital]?.z - g.geo.provs[g.civ(b).capital]?.z || 0); return (3 + Math.sqrt(Math.min(ia.pop, ib.pop)) * 1.1 + Math.sqrt(Math.max(ia.pop, ib.pop)) * .4) * (1 + Math.min(.6, d / 250)) * (g.s.crisis > g.s.time ? .6 : 1) * grow(Math.min(g.civ(a).age, g.civ(b).age + 2)); };
+/** War weariness stops here, so that a long war hurts without making a nation ungovernable. */
+export const MAX_WEARY = 80;
 export const tradeSlots = (g: Game, i: number) => 2 + g.mod(i, 'tradeSlots');
 export const partners = (g: Game, i: number) => g.s.civs.filter(c => c.alive && c.id !== i && c.kind !== 'barb' && g.pair(i, c.id).tr.trade).map(c => c.id);
+
+/** What the storehouses can hold. Anything above it slowly goes to waste. */
+export const storeCap = (g: Game, c: Civ) => Math.round((c.age <= 3 ? 4000 * wealth(c.age) : 16000 * Math.pow(1.35, c.age - 3)) * Math.max(1, costMul(g)));
 
 /** Quick recount after armies move or land changes hands: who owns what and where. Incomes and sight follow with the full refresh, once a second. */
 export function relist(g: Game) {
@@ -109,8 +115,8 @@ export function refresh(g: Game) {
     if (cc.cities.length > 2) add('gold', 'City administration', -(cc.cities.length - 2) * (2 + Math.min(3, c.age) * 1.5) * grow(c.age)); if (c.cmds.length) add('gold', 'Commander salaries', -c.cmds.length * 1.5 * grow(c.age));
     for (const p of g.s.pay) { if (p.from === c.id) add('gold', 'Payments to ' + g.civ(p.to).name, -p.n); if (p.to === c.id) add('gold', 'Payments from ' + g.civ(p.from).name, p.n); } for (const l of c.loans) add('gold', 'Loan repayment', -l.per);
     // Hoards leak: this keeps late stockpiles meaningful without punishing saving for the next big thing.
-    const hoard = c.age <= 3 ? 4000 * wealth(c.age) : 16000 * Math.pow(1.35, c.age - 3); if (c.res.gold > hoard) add('gold', 'Corruption', -(c.res.gold - hoard) * .01);
-    if (c.age > 3) for (const r of ['food', 'wood', 'stone', 'ore'] as ResId[]) if (c.res[r] > hoard) add(r, 'Spoilage and waste', -(c.res[r] - hoard) * .015);
+    const hoard = storeCap(g, c); if (c.res.gold > hoard) add('gold', 'Corruption', -(c.res.gold - hoard) * .025);
+    for (const r of ['food', 'wood', 'stone', 'ore'] as ResId[]) if (c.res[r] > hoard) add(r, 'Spoilage and waste', -(c.res[r] - hoard) * .05);
     cc.why = why; for (const k of [...RES, 'research', 'culture']) cc.inc[k] = (why[k] || []).reduce((s, x) => s + x.v, 0); cc.inc.research = Math.max(1, cc.inc.research);
     cc.score = Math.round(cc.pop * 2 + cc.provs.length * 6 + cc.cities.length * 20 + Object.keys(c.techs).length * 8 + (c.st.wonders || 0) * 60 + cc.power * .4 + (c.st.culture || 0) * .05 + c.age * 80);
   }
@@ -159,9 +165,11 @@ export function placeUnit(g: Game, civ: number, prov: number, u: Unit) {
   const naval = UNIT[u.t].cls === 'naval', recon = UNIT[u.t].cls === 'recon', cap = g.armyCap(civ); let where = prov;
   if (naval) { const w = g.geo.provs[prov].nb.filter(n => !g.geo.provs[n].land); if (w.length) where = w[0]; }
   let a = recon ? undefined : Object.values(g.s.armies).find(a => a.civ === civ && a.prov === where && !a.path.length && !a.battle && a.units.length < cap && UNIT[a.units[0].t].cls !== 'recon' && (UNIT[a.units[0].t].cls === 'naval') === naval);
-  if (!a) { const n = (g.civ(civ).st.armyN = (g.civ(civ).st.armyN || 0) + 1); a = { id: g.id(), civ, name: recon ? 'Scouts' : naval ? `${ord(n)} Fleet` : `${ord(n)} Army`, units: [], prov: where, path: [], prog: 0, cmd: 0, auto: false, battle: 0, hold: 0 }; g.s.armies[a.id] = a; }
+  if (!a) { a = { id: g.id(), civ, name: recon ? 'Scouts' : freeName(g, civ, naval), units: [], prov: where, path: [], prog: 0, cmd: 0, auto: false, battle: 0, hold: 0 }; g.s.armies[a.id] = a; }
   a.units.push(u); g.dirty = true; return a;
 }
+/** The lowest number no army of this nation uses. */
+export function freeName(g: Game, civ: number, naval = false) { const k = naval ? ' Fleet' : ' Army', used = new Set<string>(); for (const id in g.s.armies) if (g.s.armies[id].civ === civ) used.add(g.s.armies[id].name); let n = 1; while (used.has(ord(n) + k)) n++; return ord(n) + k; }
 export const ord = (n: number) => n + (n % 100 > 10 && n % 100 < 14 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th');
 export function nameCity(g: Game, c: Civ, syl: [string[], string[]]) { const used = new Set(Object.values(g.s.cities).map(x => x.name)); for (let i = 0; i < 60; i++) { const n = g.rng.pick(syl[0]) + g.rng.pick(syl[1]); if (!used.has(n)) return n; } return 'New ' + c.name; }
 export function makeCity(g: Game, civ: number, prov: number, name: string, pop: number): City {
@@ -178,6 +186,7 @@ export function econStep(g: Game) {
     if (c.next.warhead && c.next.warhead <= s.time) { delete c.next.warhead; bump(c, 'nukes'); if (c.id === s.player) g.news('war', 'A nuclear warhead is ready. Rivals will think twice before attacking you.', { big: true, hist: false }); }
     c.st.goldPeak = Math.max(c.st.goldPeak || 0, c.res.gold); c.st.culture = (c.st.culture || 0) + cc.inc.culture * f;
     for (const l of c.loans) l.left -= l.per * f; if (c.loans.some(l => l.left <= 0)) c.loans = c.loans.filter(l => l.left > 0);
+    if (c.goal) goalStep(g, c);
     // research
     fillResearch(g, c); const n = c.research.length;
     if (n) { const each = cc.inc.research * (1 + .35 * (n - 1)) / n * f; for (const r of [...c.research]) { r.p += each; if (r.p >= techCost(g, c.id, r.id)) learn(g, c, r.id); } } else if (c.kind === 'major') c.st.bank = Math.min(cc.inc.research * 30, (c.st.bank || 0) + cc.inc.research * f);
@@ -187,7 +196,7 @@ export function econStep(g: Game) {
     if (c.ageP > 0) { c.ageP -= DT; if (c.ageP <= 0) { c.ageP = 0; c.age++; g.dirty = true; giveXp(g, c, 60 * c.age); const first = !s.civs.some(o => o.id !== c.id && o.age >= c.age && o.kind === 'major'); if (c.age === 2 && first) bump(c, 'firstClassical'); g.news('age', `${c.name} entered the ${AGES[c.age].name}${first ? ', the first in the world' : ''}.`, { big: c.id !== s.player && first && g.knows(s.player, c.id), civ: c.id, prov: c.capital }); if (c.id === s.player) g.signal({ k: 'age', n: c.age }); } }
     // stability
     const target = 58 + (cc.mods.stability || 0) + cc.happy * 2.2 - c.weary * .35 - Math.max(0, cc.provs.length - cc.cities.length * 9) * .8 - (c.res.gold <= 0 ? 20 : 0); c.stability += Math.max(-1, Math.min(1, (target - c.stability) * .05)) * f; c.stability = Math.max(0, Math.min(100, c.stability)); c.st.stabTarget = Math.max(0, Math.min(100, target));
-    if (c.weary > 0 && !g.wars(c.id).length) c.weary = Math.max(0, c.weary - 1.2 * f);
+    c.weary = Math.max(0, Math.min(MAX_WEARY, c.weary) - (g.wars(c.id).length ? 0 : 1.2 * f));
   }
   s.pay = s.pay.filter(p => p.until > s.time && s.civs[p.from].alive && s.civs[p.to].alive && !g.pair(p.from, p.to).war);
   for (const k in s.market) s.market[k] += (1 - s.market[k]) * .006 * f * 4;
@@ -202,11 +211,18 @@ export function econStep(g: Game) {
 }
 import { CULTURE } from '../data/civs';
 export const syllables = (c: Civ): [string[], string[]] => CULTURE[c.culture]?.syl || [['Oak', 'Reed', 'Salt', 'Thorn'], ['ford', 'mere', 'wick', 'ton']];
+/** Soldiers in a city keep it loyal: 6 points for each unit, up to 24. */
+export const garrison = (g: Game, c: City) => Math.min(24, 6 * g.c(c.civ).armies.reduce((s, a) => s + (a.prov === c.prov && !isScout(a) && !isFleet(a) ? a.units.length : 0), 0));
+/** The loyalty a city moves toward. */
+export const loyalTarget = (g: Game, c: City) => { const civ = g.civ(c.civ); return Math.max(0, Math.min(100, 60 + (g.ct[c.id]?.happy || 0) * 3 + (civ.stability - 50) * .4 + c.b.reduce((s, b) => s + (BLD[b.id].mods?.cityLoyal || 0), 0) + (c.orig === c.civ ? 15 : -10) + garrison(g, c))); };
+/** Gifts and privileges: loyalty at once, for gold. */
+export const calmCost = (g: Game, c: City): Cost => ({ gold: Math.round((60 + c.pop * 5) * wealth(g.civ(c.civ).age) * costMul(g)) });
+export const calmIssue = (g: Game, c: City) => { const t = (g.civ(c.civ).next['calm' + c.id] || 0) - g.s.time; return c.loyal > 85 ? 'They are loyal already.' : t > 0 ? `They had gifts not long ago. Again in ${Math.ceil(t)} seconds.` : ''; };
 function cityStep(g: Game, c: City, f: number) {
   const q = g.ct[c.id]; if (!q) return; const civ = g.civ(c.civ), m = g.c(c.civ).mods; c.pop = Math.max(1, c.pop + q.growth * f); civ.st.bigCity = Math.max(civ.st.bigCity || 0, c.pop);
   if (c.wall < 1 && !g.s.battles.some(b => b.city === c.id)) c.wall = Math.min(1, c.wall + .02 * f);
-  const lt = Math.max(0, Math.min(100, 60 + q.happy * 3 + (civ.stability - 50) * .4 + c.b.reduce((s, b) => s + (BLD[b.id].mods?.cityLoyal || 0), 0) + (c.orig === c.civ ? 15 : -10))); c.loyal += Math.max(-1.2, Math.min(1.2, (lt - c.loyal) * .06)) * f * (c.loyal < lt && civ.gov === 'empire' && c.orig !== c.civ ? .6 : 1);
-  const par = 1 + (m.buildSlots || 0); let changed = false;
+  const lt = loyalTarget(g, c); c.loyal += Math.max(-1.2, Math.min(1.2, (lt - c.loyal) * .06)) * f * (c.loyal < lt && civ.gov === 'empire' && c.orig !== c.civ ? .6 : 1);
+  if (c.q.length) delete c.idle; else c.idle ??= g.s.time; const par = 1 + (m.buildSlots || 0); let changed = false;
   for (let i = 0; i < Math.min(par, c.q.length); i++) c.q[i].p += DT;
   for (const it of [...c.q]) if (it.p >= it.t) {
     c.q.splice(c.q.indexOf(it), 1); changed = true; const d = BLD[it.b];
@@ -215,10 +231,15 @@ function cityStep(g: Game, c: City, f: number) {
       if (d.wonder) { if (g.s.wonders[it.b] !== undefined) { g.gain(c.civ, { gold: 200 }); continue; } g.s.wonders[it.b] = c.id; bump(civ, 'wonders'); if (it.b === 'moonshot') bump(civ, 'moon'); giveXp(g, civ, 120); g.news('wonder', `${civ.name} completed ${d.name.startsWith('The ') ? d.name : 'the ' + d.name} in ${c.name}.`, { big: true, prov: c.prov, civ: c.civ }); if (c.civ === g.s.player) g.signal({ k: 'wonder', id: it.b, city: c.id }); for (const o of Object.values(g.s.cities)) if (o.q.some(x => x.b === it.b)) { const lost = o.q.find(x => x.b === it.b)!; o.q = o.q.filter(x => x !== lost); g.gain(o.civ, scale(d.cost, .6 * costMul(g))); if (o.civ === g.s.player) g.news('wonder', `Work on ${d.name} in ${o.name} stops. 60% of the materials were recovered.`, { big: true }); } }
       c.b.push({ id: it.b, x: it.x, y: it.y, lv: 1 }); bump(civ, 'built');
     }
-    giveXp(g, civ, 5 + d.age * 4); if (c.civ === g.s.player) { g.signal({ k: 'built', city: c.id, id: it.b, prov: c.prov }); if (!d.wonder) g.news('build', `${d.name} ${it.up ? 'upgraded' : 'completed'} in ${c.name}.`, { prov: c.prov, hist: false }); }
+    giveXp(g, civ, 5 + d.age * 4); if (c.civ === g.s.player) { g.signal({ k: 'built', city: c.id, id: it.b, prov: c.prov }); if (!d.wonder && !it.up) g.news('build', `${d.name} completed in ${c.name}.`, { prov: c.prov, hist: false }); }
   }
-  if (c.tq[0]) { const t = c.tq[0]; t.p += DT; if (t.p >= t.t) { c.tq.shift(); const u = newUnit(g, civ, t.u, c); const a = placeUnit(g, c.civ, c.prov, u); bump(civ, 'trained'); if (UNIT[t.u].cls === 'naval') bump(civ, 'ships'); if (UNIT[t.u].abil.includes('armor')) bump(civ, 'tanks'); if (UNIT[t.u].cls === 'air') bump(civ, 'wings'); giveXp(g, civ, 3); if (c.civ === g.s.player) { g.signal({ k: 'trained', id: t.u, city: c.id, prov: a.prov }); g.news('unit', `${UNIT[t.u].name} ready in ${c.name}.`, { prov: c.prov, hist: false }); if (UNIT[t.u].cls === 'recon') a.auto = true; } } }
+  if (c.tq[0]) { const t = c.tq[0]; t.p += DT; if (t.p >= t.t) { c.tq.shift(); const u = newUnit(g, civ, t.u, c); const a = placeUnit(g, c.civ, c.prov, u); if (civ.rally !== undefined && UNIT[t.u].cls !== 'recon' && UNIT[t.u].cls !== 'naval') toRally(g, civ, a, u); bump(civ, 'trained'); if (UNIT[t.u].cls === 'naval') bump(civ, 'ships'); if (UNIT[t.u].abil.includes('armor')) bump(civ, 'tanks'); if (UNIT[t.u].cls === 'air') bump(civ, 'wings'); giveXp(g, civ, 3); if (c.civ === g.s.player) { g.signal({ k: 'trained', id: t.u, city: c.id, prov: a.prov }); g.news('unit', `${UNIT[t.u].name} ready in ${c.name}.`, { prov: c.prov, hist: false }); if (UNIT[t.u].cls === 'recon') a.auto = true; } } }
   if (changed) g.dirty = true;
+}
+/** Sends a new soldier to the muster point, where it joins whoever waits there. */
+function toRally(g: Game, c: Civ, a: Army, u: Unit) {
+  const p = c.rally!; if (g.s.provs[p].o !== c.id) { delete c.rally; return; } if (a.prov === p) return; let b = a; if (a.units.length > 1) { a.units = a.units.filter(x => x !== u); b = { id: g.id(), civ: c.id, name: freeName(g, c.id), units: [u], prov: a.prov, path: [], prog: 0, cmd: 0, auto: false, battle: 0, hold: 0 }; g.s.armies[b.id] = b; }
+  if (order(g, b, p)) return; const to = Object.values(g.s.armies).find(x => x !== b && x.civ === c.id && x.units.length < g.armyCap(c.id) && !isScout(x) && !isFleet(x) && !x.join && (x.path.length ? x.path.at(-1) === p : x.prov === p)); if (to) b.join = to.id; g.dirty = true;
 }
 export function discover(g: Game, civ: number, p: number) {
   const P = g.s.provs[p], k = P.site; if (!k) return; P.site = null; const c = g.civ(civ), f = (1 + g.mod(civ, 'discoveryPct')) * (c.age <= 3 ? 1 + c.age * 1.4 : 5.2 * grow(c.age)), me = civ === g.s.player; bump(c, 'discoveries'); giveXp(g, c, 12); let txt = '';

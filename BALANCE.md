@@ -39,6 +39,18 @@ Research in the Classical and Medieval ages was made cheaper after these runs sh
 
 - Attack odds shown to the player come from strength, terrain and walls. In 72 test battles: very likely win 22 of 22, likely win 4 of 4, either way 3 of 6, likely loss 0 of 2, almost certain loss 0 of 38.
 
+## Taking and keeping
+
+- Tribute is at most 45% of what a nation holds, or 160 gold times its age factor times 1.4 (0.8 for small settlements), once in six years. A refused threat that is not carried out within two minutes weakens later threats for 15 minutes.
+- Pillage pays about 60 to 350 gold for each province in the first three ages, then nothing there for four minutes. The land yields 35% meanwhile. The first version paid three times as much, which was more than half a year's income.
+- Loyalty: each unit in a city adds 6, up to 24. Gifts add 30 at once, every 150 seconds.
+- A city must be below 12 loyalty, and warned for 40 seconds, before it leaves. A civil war needs stability below 14 and 60 seconds of warning, and cannot come again for 15 minutes.
+- War weariness stops at 80. Without a limit it passed 190 in long wars, and stability stayed at 0 for good.
+- Storehouses hold 4,000 times the age factor in the first four ages, and more after that. Above that, 5% a month spoils (2.5% for gold). Before, a careful builder held 280,000 to 430,000 food after 30 minutes. Now it is 25,000 to 46,000.
+- A great work costs 40% more each time and gives one perk.
+- Pacts at once: 3 plus 1 for each age. Joint research: 2 plus 1 for every two ages. Alliances: 2 plus 1 for every three ages.
+- Five worlds played by the same passive bot for 29 minutes, old rules against new: 47 provinces kept against 62, and 192 technologies against 193.
+
 ## Known soft spots
 
 - A player who neither expands nor recruits still piles up gold. Rivals, who spend sensibly, hold 1,000 to 3,000 in the second and third ages.

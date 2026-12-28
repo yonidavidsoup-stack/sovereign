@@ -11,7 +11,11 @@
 - Diplomacy by conversation and by deal builder, treaties, memory and reputation
 - Alliance council: allies answer in character, send armies and supplies, warn, ask for help and react to battles
 - Situation panel with reasons and next steps, event log, searchable guide
-- Army groups, joint arrival, standing orders (wait, guard, hunt, generals decide), odds before an attack
+- Army groups, joint arrival, standing orders (wait, guard, hunt, raid, generals decide), odds before an attack, warnings about enemies at sea, a muster point for new soldiers
+- Tribute by threat, bluffs that cost credibility, pillage, sacking a fresh conquest, and peace for gold
+- Loyalty through garrisons and gifts, with warnings before a city rebels or a civil war begins
+- Saving up for a building or upgrade, great works, feasts, and storehouse limits
+- Advice that can be put away for five minutes
 - Research as a short list of explained choices, or as the full tree
 - Government, stability, taxes, market, loans, investments, events, wonders
 - Perks, objectives, achievements, chronicle, charts, map replay
@@ -28,6 +32,8 @@
 
 - `npm test`: every technology, building, unit, government, perk and event choice used through real commands; a loaded save continues exactly like the original; scripted players in three worlds and from four later starting ages; the strength of each age against the one before; raids, warheads and spies; more than a thousand lines of conversation
 - Army groups, allied help, council conversation and advice; predicted odds compared with fought battles (`scripts/orders.ts`)
+- Threats, pillage, sacking, loyalty, warnings, saving up, great works, treaty limits, and saves made in the middle of a battle (`scripts/plunder.ts`)
+- `npm run playtest`: two bots play as Nabu-Ezer (builds, keeps promises) and Temur Khasar (raids, threatens) for 32 minutes in three worlds each, and report what bored or blocked them
 - Screens viewed in a browser at desktop, small-window and phone sizes
 
 Not tested: frame rate since the situation panel and council were added (interface redraws were timed at 2 to 4 ms), a full campaign played by a person, Safari, and real phones.

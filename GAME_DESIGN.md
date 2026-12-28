@@ -24,6 +24,13 @@ The game runs in real time with pause and speeds from half to 8x. A month is 4 s
 
 The world screen always says what is happening, why, and up to a few useful next steps. Every attack shows its odds first. Research opens as a short list of choices with reasons; the full tree is one click away.
 
+## Two ways to play
+
+The rules must be worth playing for a builder and for a raider. Two leaders are the yardstick.
+
+- Nabu-Ezer builds. He needs something worth saving for, a use for surplus, and peace that is earned: great works, saving up, feasts, storehouse limits, and a limit on pacts.
+- Temur Khasar raids. He needs threats that mean something, loot, and conquests that can be held: tribute, pillage, sacking, garrisons, gifts, and warnings before a revolt.
+
 ## Fairness
 
 - On Easy and Normal a rival gathers troops for about a minute before attacking the player, and only one major rival attacks at a time.

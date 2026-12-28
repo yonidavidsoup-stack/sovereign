@@ -1,8 +1,8 @@
 import { Game, YEAR, type City, type Civ, type Council, type CouncilMsg } from './core';
-import { attitude } from './dip'; import { eta, findPath, isFleet, isScout, order, warScore } from './war'; import { normalize, talk, type Reply } from './talk'; import { ALLY, TEMPERS, type AllyVoice } from '../data/allyvoices'; import { might, wealth } from '../data/ages'; import { TERRAIN_INFO } from './worldgen'; import { SITES } from '../data/events'; import type { ResId } from '../data/types';
+import { attitude } from './dip'; import { eta, findPath, isFleet, isScout, order, warScore } from './war'; import { normalize, talk, type Reply } from './talk'; import { ALLY, TEMPERS, type AllyVoice } from '../data/allyvoices'; import { might, wealth } from '../data/ages'; import { TERRAIN_INFO } from './worldgen'; import { SITES } from '../data/events'; import type { ResId } from '../data/types'; import { BLUFF, takeTribute } from './plunder';
 /** Allies: what they say to you, what they really do for you, and the council where they all talk at once.
  *  Every promise made in words is backed by an effect, applied by applyFx() after the reply. */
-export type Fx = { k: 'req'; ord: 'defend' | 'attack'; p: number; a: number[] } | { k: 'home' } | { k: 'aid'; r: ResId; n: number } | { k: 'name'; v: string };
+export type Fx = { k: 'req'; ord: 'defend' | 'attack'; p: number; a: number[] } | { k: 'home' } | { k: 'aid'; r: ResId; n: number } | { k: 'name'; v: string } | { k: 'tribute'; r: ResId; n: number } | { k: 'bluff' };
 
 // ---------------------------------------------------------------- the map in words
 export function placeName(g: Game, p: number): string {
@@ -80,7 +80,7 @@ function report(g: Game, me: number, L: Civ) { const w = g.wars(me).filter(x => 
 
 // ---------------------------------------------------------------- effects
 export function applyFx(g: Game, from: number, me: number, f: Fx) {
-  const L = g.civ(from); if (f.k === 'name') { L.alias = f.v.slice(0, 20); return; } if (!g.allied(from, me)) return;
+  const L = g.civ(from); if (f.k === 'name') { L.alias = f.v.slice(0, 20); return; } if (f.k === 'tribute') { takeTribute(g, from, me, f.r, f.n); return; } if (f.k === 'bluff') { g.civ(me).next['bluff' + from] = g.s.time + BLUFF; return; } if (!g.allied(from, me)) return;
   if (f.k === 'home') { release(g, L); return; }
   if (f.k === 'aid') { const n = Math.min(f.n, Math.floor(L.res[f.r])); if (n <= 0) return; L.res[f.r] -= n; g.civ(me).res[f.r] += n; L.next['aid' + me] = g.s.time + YEAR * 4; g.news('treaty', `${L.name} sent you ${n} ${f.r}.`, { civ: from }); return; }
   release(g, L); const a = f.a.filter(i => g.s.armies[i]?.civ === from && !g.s.armies[i].battle); for (const i of a) if (g.s.armies[i].prov !== f.p) order(g, g.s.armies[i], f.p); if (a.length) L.req = { k: f.ord, p: f.p, by: me, until: g.s.time + (f.ord === 'defend' ? 150 : 200), a };

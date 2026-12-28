@@ -15,13 +15,16 @@ export function choose(g: Game, i: number): string[] {
     else if (k === 'unit' && city) { const t = FOOT[c.age]; for (let n = 0; n < v; n++) { const u = E.newUnit(g, c, t, city); u.xp = 40; E.placeUnit(g, c.id, city.prov, u); } out.push(`${v} new unit${v > 1 ? 's' : ''}`); } else if (k === 'armyXp') { for (const a of g.c(c.id).armies) for (const u of a.units) u.xp += v; } else if (k === 'cmdLevel') { const m = c.cmds.find(m => m.id === ev.ids.commander); if (m) { m.medals++; cmdXp(g, c, m, 40 + m.lv * 45); } } }
   if (!out.length) out.push(ch.text.replace(/\{(\w+)\}/g, (_, k) => ev.ctx[k] || '')); g.s.hist.push({ t: g.s.time, k: 'event', civ: c.id, txt: `${def.title}: chose "${ch.label}".` }); g.s.event = null; g.dirty = true; return out;
 }
+/** Seconds of warning before a city or half the nation can break away. */
+export const REVOLT_WARN = 40, CIVIL_WARN = 60;
 /** World-scale happenings that emerge from conditions: unrest, secession, crises. */
 export function worldTick(g: Game) {
   const s = g.s;
   for (const c of s.civs) {
     if (!c.alive || c.kind !== 'major') continue; const cs = g.c(c.id).cities; if (cs.length < 2) continue;
-    for (const x of cs) if (x.loyal < 12 && x.prov !== c.capital && g.rng.chance(.25)) { secede(g, c, x.id); break; }
-    if (c.stability < 14 && cs.length >= 4 && g.rng.chance(.12)) civilWar(g, c);
+    const me = c.id === s.player; for (const x of cs) { const k = 'rev' + x.id; if (x.prov === c.capital) continue; if (x.loyal > 32) { delete c.next[k]; continue; } if (x.loyal < 24 && !c.next[k]) { c.next[k] = s.time + REVOLT_WARN; if (me) g.news('warn', `${x.name} is close to rebellion. Station soldiers there or send gifts.`, { big: true, prov: x.prov, civ: c.id, hist: false }); } if (x.loyal < 12 && s.time > (c.next[k] || Infinity) && g.rng.chance(.25)) { delete c.next[k]; secede(g, c, x.id); break; } }
+    // a civil war announces itself first, and a nation that has just had one is spared another
+    if (c.stability > 20 || cs.length < 4) delete c.next.unrest; else if (c.stability < 14 && s.time > (c.next.calmed || 0)) { if (!c.next.unrest) { c.next.unrest = s.time + CIVIL_WARN; if (me) g.news('warn', `Your nation is close to civil war. Raise stability above 20 within ${CIVIL_WARN} seconds.`, { big: true, prov: c.capital, civ: c.id, hist: false }); } else if (s.time > c.next.unrest && g.rng.chance(.12)) { delete c.next.unrest; c.next.calmed = s.time + 900; civilWar(g, c); } }
     if ((c.gov === 'republic' || c.gov === 'democracy') && s.time > (c.next.elect || 0)) { if (c.next.elect) { const ok = g.c(c.id).happy + (c.stability - 50) * .1 + g.rng.range(-3, 3) > 0; if (c.id === s.player) { c.stability += ok ? 6 : -8; g.news('gov', ok ? `Election year: your government is returned with a cheer. +6 stability.` : `Election year: the opposition wins the assembly. -8 stability, though you remain at the helm.`, { big: true, civ: c.id }); } else if (!ok) { c.stability += 6; } } c.next.elect = s.time + YEAR * 5; }
   }
   // independent settlements follow the great powers at a distance
