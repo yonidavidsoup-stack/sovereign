@@ -1,6 +1,7 @@
 import { Game, MONTH, DT, GRID, MID, type City, type Civ, type CityCache, type Unit, type PlacedB } from './core';
 import { BLD, FOCUSES } from '../data/buildings'; import { TECH, TECHS } from '../data/techs'; import { UNIT } from '../data/units'; import { AGES, LAST_AGE } from '../data/ages'; import { RESOURCES } from '../data/events';
-import { TERRAIN_INFO } from './worldgen'; import type { Cost, ResId } from '../data/types'; import { GOV } from '../data/progress';
+import { TERRAIN_INFO } from './worldgen'; import type { Cost, ResId } from '../data/types'; import { GOV } from '../data/progress'; import { VOICES } from '../data/voices';
+const firstWords = (o: Civ) => (VOICES[o.culture] || VOICES.m0).meet;
 export const RES: ResId[] = ['gold', 'food', 'wood', 'stone', 'ore'];
 export const LV_MULT = [0, 1, 1.7, 2.5]; const HOUSE_MULT = [0, 1, 1.6, 2.2];
 /** Income multiplier by age, so that stockpiles stay in step with prices. See BALANCE.md. */
@@ -117,10 +118,9 @@ export function vision(g: Game) {
 export function meet(g: Game, a: number, b: number) {
   const A = g.civ(a), B = g.civ(b); A.met.push(b); if (!B.met.includes(a)) B.met.push(a); bump(A, 'met', B.kind === 'major' ? 1 : 0); bump(B, 'met', A.kind === 'major' ? 1 : 0);
   const pl = g.s.player, o = a === pl ? B : b === pl ? A : null; if (!o) return;
-  if (o.kind === 'major') { g.news('meet', `You have met ${o.leader}, ${o.title} of ${o.name}.`, { big: true, prov: o.capital, civ: o.id }); g.gain(pl, { gold: 25 }); g.signal({ k: 'meet', civ: o.id }); g.s.inbox.push({ id: g.id(), from: o.id, t: g.s.time, me: false, read: false, txt: greeting(g, o) }); }
+  if (o.kind === 'major') { g.news('meet', `You have met ${o.leader}, ${o.title} of ${o.name}.`, { big: true, prov: o.capital, civ: o.id }); g.gain(pl, { gold: 25 }); g.signal({ k: 'meet', civ: o.id }); g.s.inbox.push({ id: g.id(), from: o.id, t: g.s.time, me: false, read: false, txt: firstWords(o) }); }
   else g.news('meet', `Your people have reached the independent settlement of ${o.name}.`, { big: true, prov: o.capital, civ: o.id });
 }
-function greeting(g: Game, o: Civ) { const l: Record<string, string> = { aggressive: 'So. Another border. Keep yours tidy and we may not need to discuss it.', merchant: 'A new face, and I hope a new customer. What do your people make?', peaceful: 'Welcome, neighbor. The world is wide enough for both of us, if we are careful with it.', isolationist: 'We have seen your fires. Please admire us from a distance.', scientific: 'Fascinating. What do you call that constellation over there?', opportunist: 'Friends already, I hope? I do so enjoy having friends.', expansionist: 'You have settled some fine land. Fine indeed.', diplomatic: 'May this be the first of many conversations.', cautious: 'We will watch you for a while. Do not take it personally.', industrialist: 'You build? Good. So do we. Let us compare walls someday.', unpredictable: 'I dreamed of you! You were a goose. What a pleasure.' }; return l[o.personality] || 'Greetings.'; }
 export const bump = (c: Civ, k: string, n = 1) => { c.st[k] = (c.st[k] || 0) + n; };
 export function giveXp(g: Game, c: Civ, n: number) { c.xp += n; let need = xpNeed(c.level); while (c.xp >= need) { c.xp -= need; c.level++; c.perkPts++; if (c.id === g.s.player) { g.news('level', `${c.name} reached civilization level ${c.level}. A new perk point is ready.`, { big: true, hist: false }); g.signal({ k: 'level', n: c.level }); } need = xpNeed(c.level); } }
 export const xpNeed = (lv: number) => Math.round(55 + lv * 45 + lv * lv * 6);
