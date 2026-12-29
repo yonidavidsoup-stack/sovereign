@@ -90,3 +90,9 @@ Not tested: frame rate since the situation panel and council were added (interfa
 - Leaders answer with the player's own words, keep steady opinions, remember things they were told, and change tone with rude, kind, joking or formal messages (`src/sim/persona.ts`, `src/data/tones.ts`).
 - Optional language model on the player's own device (`src/ai.ts`, WebLLM with Llama 3.2 1B, about 700 MB, off until switched on in the chat). It only rewords small talk; the rules decide all deals. Built-in answers are used when it is off, slow, or unsupported.
 - The shoreline no longer follows the steps of the province map: rounded coves, sloping beaches and see-through shallows (`src/render/terrain.ts`).
+
+## Sharp up close
+- `src/render/detail.ts`: two pictures made in code (grass, soil, sand and cracked rock; ripples and foam) give the ground, fields, rivers, sea, roads, walls and city lawns real detail when zoomed in, and average out from far away.
+- New boulders, leafy bushes, palm fronds, fuller trees. Soldiers and townspeople use their smooth version close to the camera (computers only). City streets are painted at twice the size.
+- The lens blur near the camera is almost gone. Only what is on screen is drawn: land in tiles, units, and clouds over unknown land. Sharpness that was lowered on a slow stretch comes back once the game runs well (`Stage.adapt`).
+- `await speed(true)` in the dev console times one picture with parts switched off.

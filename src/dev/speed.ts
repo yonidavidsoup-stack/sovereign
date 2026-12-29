@@ -1,0 +1,6 @@
+/** Dev helper, never shipped: how long one picture takes, in milliseconds, with parts switched off. In the console: await speed() */
+export async function speed(parts = false) {
+  const S = (window as any).dev.r.stage, w = S.world, r = S.r, gl = r.getContext(), px = new Uint8Array(4), out: Record<string, number> = {}; S.adapt = () => {}; S.slow = 0; S.size();
+  const ms = async (lv = 2) => { const ts: number[] = []; for (let i = 0; i < 7; i++) { await new Promise(q => setTimeout(q, 40)); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); const t = performance.now(); r.shadowMap.needsUpdate = true; if (lv) S.post.render(r, w.scene, w.cam, lv); else r.render(w.scene, w.cam); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); ts.push(performance.now() - t); } return +ts.sort((a, b) => a - b)[3].toFixed(1); };
+  out.all = await ms(); out.triangles = r.info.render.triangles; if (!parts) return out; out.plain = await ms(0); out.lighter = await ms(1); for (const [n, m] of Object.entries({ grass: w.grass.mesh, trees: w.trees, still: w.still, mov: w.mov, land: w.ter.mesh, water: w.ter.water, clouds: w.ter.clouds } as Record<string, any>)) { m.visible = false; out['without ' + n] = await ms(); m.visible = true; } out.again = await ms(); return out;
+}

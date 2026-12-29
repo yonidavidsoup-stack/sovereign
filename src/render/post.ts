@@ -34,7 +34,7 @@ export class Post {
   constructor() { this.q = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), this.fin); this.q.frustumCulled = false; this.sc.add(this.q); }
   private pass(r: THREE.WebGLRenderer, m: THREE.Material, to: THREE.WebGLRenderTarget | null) { this.q.material = m; r.setRenderTarget(to); r.render(this.sc, this.cam); }
   private make(w: number, h: number, level: number) {
-    this.free(); const o = { type: THREE.HalfFloatType, depthBuffer: false, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter } as const; this.rt = new THREE.WebGLRenderTarget(w, h, { type: THREE.HalfFloatType, samples: level > 1 ? 4 : 2, depthTexture: new THREE.DepthTexture(w, h) }); if (level > 1) this.ao = new THREE.WebGLRenderTarget(w >> 1, h >> 1, { depthBuffer: false });
+    this.free(); const o = { type: THREE.HalfFloatType, depthBuffer: false, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter } as const; this.rt = new THREE.WebGLRenderTarget(w, h, { type: THREE.HalfFloatType, samples: level > 1 && devicePixelRatio < 1.25 ? 4 : 2, depthTexture: new THREE.DepthTexture(w, h) }); if (level > 1) this.ao = new THREE.WebGLRenderTarget(w >> 1, h >> 1, { depthBuffer: false });
     for (let i = 1; i <= LV; i++) { const a = Math.max(2, w >> i), b = Math.max(2, h >> i); this.mips.push(new THREE.WebGLRenderTarget(a, b, o)); if (i < LV) this.ups.push(new THREE.WebGLRenderTarget(a, b, o)); }
   }
   render(r: THREE.WebGLRenderer, scene: THREE.Scene, cam: THREE.PerspectiveCamera, level: number) {
