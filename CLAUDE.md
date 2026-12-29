@@ -18,6 +18,7 @@
 - Powers, cards and adventures: `src/sim/fun.ts`, `src/data/cards.ts`, `src/ui/fun.tsx`. Look of the picture (sky, light, haze, focus): `src/render/post.ts`; grass: `grass.ts`. `mk(age)` and `look(time, distance)` in the console set up a scene.
 - People: faces, hair and bodies of leaders in `src/render/people.ts` (moving parts are tagged by limb number and driven by the `FACE` uniforms in `kit.ts`, from `alive()` in `showcase.ts`); soldiers, horses, weapons in `src/render/soldiers.ts`. `k.hi` / a `:h` model id is the close-up version. Phone panels with class `see` leave room for the model.
 - Sync: `src/cloud.ts` talks to a Firebase Realtime Database over plain requests, `src/sync.ts` decides when; rules in `docs/sync-rules.json`, stand-in for tests in `scripts/syncserver.ts` (port 5199 while developing). Empty `VITE_CLOUD` hides everything about it.
+- Pictures in menus: `p:<name>` ids use `src/render/icons.ts` first, then the map model in its close-up version. Tutorial steps live in `src/ui/tutor.tsx`; when a screen changes, run `scripts/tutor.mjs` for phone and computer.
 - Helpers that run by themselves: `src/sim/helpers.ts`, carried out in `delegated` in `ai.ts`.
 - `vite build` writes `version.json`; `src/version.ts` compares it to notice a newer build. It asks only the game's own address.
 - Threats, pillage and sacking: `src/sim/plunder.ts`. Saving up and great works: `src/sim/plans.ts`.

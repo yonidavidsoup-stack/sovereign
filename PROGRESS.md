@@ -80,5 +80,8 @@ Not tested: frame rate since the situation panel and council were added (interfa
 - Phones: the next step always at the bottom, zoom and home buttons, bigger targets, a city panel that folds away; slow phones now really get a lighter picture
 - Phone mode and computer mode on any device (More, or Settings)
 - New world from the menu; the old one is put aside
-- The same world on several devices (`src/cloud.ts`, `src/sync.ts`): ready and tested against a stand-in, waits for the address of an online storage in `VITE_CLOUD`
+- The same world on several devices (`src/cloud.ts`, `src/sync.ts`): ready and tested against a stand-in, uses the online storage in `VITE_CLOUD`
 - Trees with real leaves and needles, cobbled roads, a sharper picture
+- Syncing is on: the storage address is in `.env.production`, checked with two real browsers (`scripts/devices.mjs`)
+- All icons drawn anew (`src/render/icons.ts`), framed so that nothing is cut off; bread for food
+- A tutorial in eight parts (`src/ui/tutor.tsx`), each part and step can be skipped; `scripts/tutor.mjs` plays it on a phone and a computer
