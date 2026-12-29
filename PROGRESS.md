@@ -98,3 +98,10 @@ Not tested: frame rate since the situation panel and council were added (interfa
 - `await speed(true)` in the dev console times one picture with parts switched off.
 - A turned or tipped view shows "Straighten the view" (or press R; H also straightens). A small slip during a right-click no longer turns the camera. See `OrbitCam.level`.
 - "Top view" (or Z) looks straight down and is remembered. Right-drag down reaches it from any zoom, and a mostly straight drag no longer turns and tips at once.
+
+## Phones were unplayable: freezes of up to 2.5 s
+- Icons and portraits are drawn by a background worker (`src/render/thumbwork.ts`) and kept in the browser cache for the build; without a worker they are drawn on the page, slowly spaced.
+- `TerrainGfx.setOwners` repaints only around lands that changed (same result, 11 times faster). `generateWorld` keeps the land shapes of the last worlds.
+- Never read `innerWidth` in a loop that also moves elements: every read lays out the whole page again. `store.phone` uses a stored size.
+- Phones start with the light picture (`Stage.slow` = 1) and earn the glow; the level is remembered in `sov_slow`. Shorter shaders (`lite` in terrain.ts), fewer shadows redraws, less grass, panels refreshed twice a second.
+- `scripts/phonespeed.mjs` measures speed with the processor slowed down four times.

@@ -14,6 +14,8 @@ export const TERRAIN_INFO: Record<Terrain, { name: string; move: number; def: nu
 };
 export const isMajorLand = (p: Prov) => p.land && p.terrain !== 'mountain';
 
+/** The shapes of the lands of the last few worlds: working them out is slow, and a new world asks for them twice. */
+const shapes = new Map<string, Uint16Array>();
 export function generateWorld(o: MapOpts): Geo {
   const rnd = mulberry(o.seed * 7919 + 13), N = SIZES[o.size].n, area = N * 150, W = Math.round(Math.sqrt(area * 1.6)), H = Math.round(W / 1.6);
   const noise = makeNoise(o.seed + 1), n2 = makeNoise(o.seed + 77), n3 = makeNoise(o.seed + 191);
@@ -22,6 +24,7 @@ export function generateWorld(o: MapOpts): Geo {
   const sx: number[] = [], sz: number[] = [];
   for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) { sx.push((c + .5 + (r % 2 ? .25 : -.25) + (rnd() - .5) * .62) * cw); sz.push((r + .5 + (rnd() - .5) * .62) * ch); }
   const count = sx.length, R = 4, rw = W * R, rh = H * R, pid = new Uint16Array(rw * rh);
+  const key = o.seed + '/' + o.size, known = shapes.get(key); if (known) pid.set(known); else {
   for (let j = 0; j < rh; j++) {
     for (let i = 0; i < rw; i++) {
       const x0 = i / R, z0 = j / R;
@@ -31,6 +34,7 @@ export function generateWorld(o: MapOpts): Geo {
       pid[j * rw + i] = best;
     }
   }
+  if (shapes.size > 2) shapes.delete(shapes.keys().next().value!); shapes.set(key, pid.slice()); }
   // centroids
   const ax = new Float64Array(count), az = new Float64Array(count), an = new Float64Array(count);
   for (let j = 0; j < rh; j += 2) for (let i = 0; i < rw; i += 2) { const k = pid[j * rw + i]; ax[k] += i / R; az[k] += j / R; an[k]++; }

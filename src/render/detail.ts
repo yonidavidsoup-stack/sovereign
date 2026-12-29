@@ -2,11 +2,11 @@ import * as THREE from 'three';
 /** Fine detail for the ground and the water when the camera is close. Both pictures are drawn once, repeat without a seam, and average out from far away.
  *  tDet: red = blades of grass, green = soil and pebbles, blue = sand, alpha = cracked rock; every part has an average of one half.
  *  tWav: red and green = slope of the ripples, blue = their height, alpha = lace of foam. */
-const small = typeof innerWidth !== 'undefined' && Math.min(innerWidth, innerHeight) < 600, S = small ? 512 : 1024, W = 256;
+export const small = typeof innerWidth !== 'undefined' && Math.min(innerWidth, innerHeight) < 600, S = small || typeof document === 'undefined' ? 512 : 1024, W = 256;
 let seed = 77; const r = () => (seed = seed * 16807 % 2147483647) / 2147483647;
 const finish = (t: THREE.DataTexture) => { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = small ? 2 : 8; t.needsUpdate = true; return t; };
 function layer(paint: (x: CanvasRenderingContext2D, at: (px: number, py: number, rad: number, f: () => void) => void) => void): Uint8ClampedArray {
-  const cv = document.createElement('canvas'); cv.width = cv.height = S; const x = cv.getContext('2d', { willReadFrequently: true })!; x.scale(S / 1024, S / 1024);
+  const cv = typeof document === 'undefined' ? new OffscreenCanvas(S, S) : document.createElement('canvas'); cv.width = cv.height = S; const x = cv.getContext('2d', { willReadFrequently: true }) as CanvasRenderingContext2D; x.scale(S / 1024, S / 1024);
   /* anything that crosses an edge comes back in on the other side */
   const at = (px: number, py: number, rad: number, f: () => void) => { for (const ox of px < rad ? [0, 1024] : px > 1024 - rad ? [0, -1024] : [0]) for (const oy of py < rad ? [0, 1024] : py > 1024 - rad ? [0, -1024] : [0]) { x.save(); x.translate(px + ox, py + oy); f(); x.restore(); } };
   paint(x, at); return x.getImageData(0, 0, S, S).data;
@@ -30,7 +30,12 @@ function waves() {
   for (let y = 0; y < W; y++) for (let x = 0; x < W; x++) { const i = (y * W + x) * 4, u = x / W * C, v = y / W * C, a = Math.floor(u), b = Math.floor(v); let f1 = 9, f2 = 9; for (let q = -1; q < 2; q++) for (let p = -1; p < 2; p++) { const j = (b + q + C) % C * C + (a + p + C) % C, e = Math.hypot(a + p + px[j] - u, b + q + py[j] - v); if (e < f1) { f2 = f1; f1 = e; } else if (e < f2) f2 = e; } d[i] = Math.max(0, Math.min(255, 127.5 + (at(x + 1, y) - at(x - 1, y)) * 900)); d[i + 1] = Math.max(0, Math.min(255, 127.5 + (at(x, y + 1) - at(x, y - 1)) * 900)); d[i + 2] = at(x, y) * 255; const t = Math.max(0, 1 - (f2 - f1) / .34); d[i + 3] = t * t * (3 - 2 * t) * 255; }
   return finish(new THREE.DataTexture(d as any, W, W, THREE.RGBAFormat));
 }
-let a: THREE.DataTexture | null = null, b: THREE.DataTexture | null = null; export const tDet = () => a ||= detail(); export const tWav = () => b ||= waves();
+let a: THREE.DataTexture | null = null, b: THREE.DataTexture | null = null; /* Phones: the background helper draws these two; the ground is plain until they arrive, a moment later. */
+let helper: (() => boolean) | null = null, sent = false; export const lend = (f: () => boolean) => { helper = f; }; const soon = () => small && (sent ||= !!helper?.());
+const blank = (n: number) => finish(new THREE.DataTexture(new Uint8Array(n * n * 4).fill(127) as any, n, n, THREE.RGBAFormat));
+export const tDet = () => a ||= soon() ? blank(S) : detail(); export const tWav = () => b ||= soon() ? blank(W) : waves();
+/** The pictures from the helper, or nothing if it failed: then they are drawn here after all. */
+export function arrive(det?: Uint8Array, wav?: Uint8Array) { sent = false; helper = null; for (const [t, d, f] of [[a, det, detail], [b, wav, waves]] as const) if (t) { (t.image.data as any).set(d || f().image.data as any); t.needsUpdate = true; } }
 /** Ripples: slope in xy, height (about 0 to 1) in z. `s` sets their size. */
 export const RIPPLE = `uniform sampler2D tW; vec3 rip(vec2 p, float t){ vec4 a = texture2D(tW, p*.085+t*vec2(.010,.006)), b = texture2D(tW, vec2(p.y,-p.x)*.21+t*vec2(-.016,.011)), c = texture2D(tW, vec2(p.x*.8-p.y*.6,p.x*.6+p.y*.8)*.57+t*vec2(.03,-.022)); vec2 g = (a.rg-.5)*.9+vec2(-(b.g-.5),b.r-.5)*.75+(c.rg-.5)*.55; return vec3(g, a.b*.55+b.b*.28+c.b*.17); }
 float lac(vec2 p, float t){ return clamp(texture2D(tW, p*.16+t*vec2(.008,.005)).a*.75+texture2D(tW, p.yx*.43-t*vec2(.011,.009)).a*.55,0.,1.); }`;
