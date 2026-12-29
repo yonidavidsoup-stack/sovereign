@@ -46,6 +46,9 @@ Not tested: frame rate since the situation panel and council were added (interfa
 
 - The later ages, the shop and the gradual look: every model drawn for every age, purchases, prices and saving (`scripts/ages.ts`)
 
+- Direct orders, forecasts, waiting time, hurt armies and bets (`scripts/calm.ts`)
+- Phone layout looked at in an emulated 390 x 844 and 844 x 390 screen, not yet on a real phone
+
 ## Known issues
 
 - 8x speed late in a campaign on a slow computer can lower the frame rate

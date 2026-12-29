@@ -9,6 +9,9 @@ A 3D strategy game that runs in the browser. Lead a people from a circle of tent
 - 11 playable ages: Tribal, Ancient, Classical, Medieval, Renaissance, Exploration, Industrial, Great War, World War, Cold War and Information
 - 287 technologies, 146 units, 75 buildings and 20 wonders in sixteen ages, from campfires to starships
 - Cities change gradually: every technology turns a few more houses, streets, lamps, cars and clothes into those of the new age
+- Time waits while you read or choose, so there is never a need to pause
+- Plays on phones, upright or sideways, and can be installed as an app that works without a connection
+- Text size, strong contrast, less motion, and a search that finds anything
 - A shop with 48 lasting treasures, three for each age, that arrive as the age goes on
 - Muskets and cannons, trenches, tanks, aircraft, bombing raids, submarines, spies and nuclear weapons
 - Start a campaign in any age

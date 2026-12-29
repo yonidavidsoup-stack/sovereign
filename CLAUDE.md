@@ -3,6 +3,9 @@
 - `src/data`: content tables. `src/sim`: rules, no browser code. `src/render`: three.js views. `src/ui`: React screens. `src/store.ts`: joins them.
 - Change the world only through `exec(game, civ, command)` in `src/sim/commands.ts`. It returns an error message, or an empty string on success.
 - `refresh(game)` rebuilds the caches `game.cc` (per civilization) and `game.ct` (per city). Do not store anything there.
+- Phones: `store.phone` and the `.ph` / `.ph.ls` rules at the end of `style.css`. One panel at a time through `store.sheet`. Look at 390 x 844 and 844 x 390 after every change to a screen.
+- `store.waiting` decides when time stands still. A new screen or mode must be covered by `store.choosing`.
+- `public/sw.js` keeps the game for offline play: the page comes from the network first, files under `assets/` from the cache.
 - Ages 11 to 15 live in `src/data/beyond.ts` and `src/render/beyond.ts`, small bonus technologies for ages 0 to 10 in `src/data/small.ts`. Shop: `src/data/goods.ts`, `src/sim/shop.ts`.
 - Gradual look: `src/render/look.ts`. Never draw a city thing straight from `civ.age`; ask `lookAge`. `modern.ts` and `beyond.ts` import each other, so use each other's values only inside functions (except `PAL`).
 - A new age needs one more entry in every list indexed by age; `scripts/ages.ts` finds most that are missing.

@@ -27,7 +27,11 @@ export function legTime(g: Game, a: Army, to: number) {
   const cmd = g.civ(a.civ).cmds.find(c => c.id === a.cmd), sea = !B.land; if (!isFleet(a) && sea) sp = 1; const f = sp * (1 + (sea ? m.seaMovePct || 0 : m.movePct || 0) + (cmd?.skills.includes('logistics') ? .2 : 0)) * g.s.settings.movement * (g.s.provs[to].o === a.civ ? 1.2 : 1);
   return Math.max(1.4, 3.7 * Math.hypot(A.x - B.x, A.z - B.z) / 12 * TERRAIN_INFO[B.terrain].move / f);
 }
-export function order(g: Game, a: Army, to: number) { if (a.battle) return 'In battle.'; const p = findPath(g, a, to); if (!p) return 'No route there. It may be closed territory or water you cannot cross yet.'; const keep = a.path[0] !== undefined && p[0] === a.path[0] ? a.prog : 0; a.path = p; a.prog = keep; delete a.delay; delete a.join; return ''; }
+export function order(g: Game, a: Army, to: number) {
+  if (a.battle) return 'In battle.'; let p = findPath(g, a, to); if (!p) return 'No route there. It may be closed territory or water you cannot cross yet.';
+  // more than halfway to the next place already: go on to it and turn there, instead of throwing the walk away
+  const nx = a.path[0]; if (a.civ === g.s.player && nx !== undefined && a.prog >= .5 && p[0] !== nx && canEnter(g, a, nx) && !Object.values(g.s.armies).some(o => o.prov === nx && g.hostile(a.civ, o.civ)) && !(g.cityAt(nx) && g.hostile(a.civ, g.cityAt(nx)!.civ))) { const q = findPath(g, { ...a, prov: nx }, to); if (q) p = [nx, ...q]; }
+  const keep = a.path[0] !== undefined && p[0] === a.path[0] ? a.prog : 0; a.path = p; a.prog = keep; delete a.delay; delete a.join; return ''; }
 /** Seconds of marching left along a path. */
 export function eta(g: Game, a: Army, path = a.path) { let t = 0, at = a.prov; path.forEach((p, i) => { t += legTime(g, { ...a, prov: at }, p) * (i || path !== a.path ? 1 : 1 - a.prog); at = p; }); return t + (path === a.path ? a.delay || 0 : 0); }
 /** Moves b's units and commander into a. The caller has checked that this is allowed. */

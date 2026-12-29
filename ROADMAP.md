@@ -6,7 +6,6 @@
 - More events, and events that follow from earlier choices
 - Naval trade and blockades
 - Aircraft based on carriers, and treaties that limit nuclear weapons
-- Better portrait layout for phones
 
 ## Later ages
 

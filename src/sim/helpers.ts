@@ -1,11 +1,12 @@
 import type { Civ, Game } from './core'; import { isScout } from './war';
 /** Parts of the realm that can run by themselves. The work is done in `delegated` (ai.ts). */
-export type HelpId = 'city' | 'research' | 'trade' | 'scout';
+export type HelpId = 'city' | 'research' | 'trade' | 'scout' | 'heal';
 export const HELP: Record<HelpId, { name: string; text: string }> = {
   city: { name: 'Cities build by themselves', text: 'Governors choose buildings and soldiers in every city, new ones too. You can still build anything yourself.' },
   research: { name: 'Scholars choose', text: 'They always study something useful. Tell them what you want most on the Research screen.' },
   trade: { name: 'Envoys trade for you', text: 'They sign trade and research agreements that cost nothing, and buy technologies when these cost less than a fifth of your gold.' },
   scout: { name: 'Scouts explore', text: 'Scouts look for treasure, land and other nations by themselves.' },
+  heal: { name: 'Hurt armies go home', text: 'An army that has lost half its health and has nothing to do goes to your nearest city to heal.' },
 };
 export const helping = (_: Game, c: Civ, k: HelpId) => k === 'research' ? c.autoR : !!c.help?.[k];
 export function setHelp(g: Game, c: Civ, k: HelpId, on: boolean): string {
