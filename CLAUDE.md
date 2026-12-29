@@ -14,6 +14,8 @@
 - Allies: `src/sim/ally.ts` decides and acts, `src/data/allyvoices.ts` holds the words. An ally must never promise something `applyFx` does not do.
 - Trade table: `src/sim/market.ts`, shown by `src/ui/trade.tsx`. War room: `src/sim/warplan.ts` and `src/ui/warroom.tsx`. Both only read the game; what they offer must be accepted by `exec` as shown (`scripts/easy.ts` checks this).
 - Haggling: rules in `src/sim/bargain.ts`, lines in `src/data/haggling.ts`, screen in `src/ui/bargain.tsx`. Only deals above `bigSum` can be haggled over; small ones stay one press.
+- Clicking anything foreign: `src/sim/strike.ts` plans the attack (it only reads), the command `assault` carries it out, `src/ui/strike.tsx` shows Attack and Bargain.
+- Powers, cards and adventures: `src/sim/fun.ts`, `src/data/cards.ts`, `src/ui/fun.tsx`. Look of the picture (sky, light, haze, focus): `src/render/post.ts`; grass: `grass.ts`. `mk(age)` and `look(time, distance)` in the console set up a scene.
 - Helpers that run by themselves: `src/sim/helpers.ts`, carried out in `delegated` in `ai.ts`.
 - `vite build` writes `version.json`; `src/version.ts` compares it to notice a newer build. It asks only the game's own address.
 - Threats, pillage and sacking: `src/sim/plunder.ts`. Saving up and great works: `src/sim/plans.ts`.

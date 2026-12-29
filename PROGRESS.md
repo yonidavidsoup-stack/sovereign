@@ -65,3 +65,11 @@ Not tested: frame rate since the situation panel and council were added (interfa
 1. Watch a few new players and fix where they hesitate
 2. Add a gold sink for the first two ages
 3. Play-test the later ages with people
+
+## Latest update
+
+- Powers, 30 cards, adventures, trophies, automatic speed
+- New lighting, sky, water, grass, clouds and depth of field
+- Attack or bargain by clicking a place, one card for war and march
+- Governors fixed: they stood idle 85% of the time because the first choice had no free plot and upgrades were never allowed in the first age
+- "Play on your phone" with a QR code

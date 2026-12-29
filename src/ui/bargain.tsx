@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'; import { store } from '../s
 import { charmOdds, readFace, sweeteners, walkOdds, type Move, type Stake } from '../sim/bargain';
 const pct = (n: number) => `${Math.round(n * 20) * 5}%`; let held = false;
 /** Sits down with a leader. The world waits until the talks are over. */
-export function sitDown(who: number, key: string, d?: Stake) { if (!store.do({ c: 'haggle', who, key, ...(d && { d }) })) return; held = !store.paused; store.set({ paused: true, market: false, council: false, talk: who }); }
+export function sitDown(who: number, key: string, d?: Stake) { if (!store.do({ c: 'haggle', who, key, ...(d && { d }) })) return; held = !store.paused; store.go('diplomacy', { paused: true, market: false, council: false, talk: who }); }
 const play = (m: Move) => { const ok = store.do({ c: 'bargain', m }); if (m.k === 'close' && held) { held = false; store.set({ paused: false }); } return ok; };
 export function Bargain() {
   const g = store.game!, c = g.player, h = c.haggle!, F = g.civ(h.who), s = h.sell ? -1 : 1, box = useRef<HTMLDivElement>(null), lo = h.sell ? h.ask : Math.max(5, h.bid || Math.round(h.fair * .5 / 5) * 5), hi = h.sell ? (h.bid || Math.round(h.fair * 1.7 / 5) * 5) : h.ask, [n, sn] = useState(0), half = Math.round((h.bid ? h.bid + (h.ask - h.bid) * .35 : h.fair * (h.sell ? 1.5 : .62)) / 5) * 5, cur = Math.max(lo, Math.min(hi, n || half));

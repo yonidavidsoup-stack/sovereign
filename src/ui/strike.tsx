@@ -1,0 +1,19 @@
+import { useState } from 'react'; import { store } from '../store'; import { Bar, Btn, I, T, num, secs } from './kit'; import { planStrike, type Strike } from '../sim/strike'; import { haggleIssue, stakeDeal } from '../sim/bargain'; import { sitDown } from './bargain'; import { useEvery } from './now';
+const go = (s: Strike) => { if (!store.do({ c: 'assault', p: s.p, ids: s.ids, war: s.war, who: s.who })) return; store.toast(`${s.ids.length > 1 ? `${s.ids.length} armies march` : 'Your army marches'} on ${s.name}. ${s.t ? `${secs(s.t)} to go.` : ''}`, 'war', s.p); store.set({ sel: null, grp: [], aim: -1, hit: -1 }); store.letRun(); };
+/** One red button on everything that is not yours. In peace it first says what it would start. */
+export function AttackBtn({ p, who = -1, ids }: { p: number; who?: number; ids?: number[] }) {
+  const s = useEvery(g => planStrike(g, p, ids, who), [p, who, ids?.join()].join(':')); if (s.who < 0) return null;
+  return <Btn k="red" why={s.no} onClick={() => s.war || s.o.k === 'bad' ? store.set({ hit: p, hitWho: who }) : go(s)} tp={() => <T h={`Attack ${s.name}`}>{s.war ? 'You are at peace, so this declares war. You see your chances first.' : `Your ${num(s.mine)} strength against about ${num(s.def)}. ${secs(s.t)} of marching.`}</T>}><I n="military" s={17} />Attack{s.no ? '' : s.war ? '…' : `: ${s.o.t.toLowerCase()}`}</Btn>;
+}
+/** Takes the place of the card until the player has decided. */
+export function AttackCard({ ids }: { ids?: number[] }) {
+  const p = store.hit, s = useEvery(g => planStrike(g, p, ids, store.hitWho), [p, store.hitWho, ids?.join()].join(':')), g = store.game!, F = s.who >= 0 ? g.civ(s.who) : null, back = () => store.set({ hit: -1 });
+  return <><h3>{s.war ? `Declare war on ${F?.name} and attack ${s.name}?` : `Attack ${s.name}?`}</h3>{s.no ? <p className="bad">{s.no}</p> : <><div className="versus"><span>You <b>{num(s.mine)}</b></span><Bar v={s.mine / Math.max(1, s.mine + s.def)} h={14} c="#8fcf7f" /><span>They <b>{num(s.def)}</b></span></div><p>{s.def ? '' : 'Nobody defends it. '}<b className={s.o.k}>{s.o.t}</b><span className="mu small"> with {s.ids.length > 1 ? `your ${s.ids.length} nearest armies` : g.s.armies[s.ids[0]]?.name || 'your army'}. {s.t ? `About ${secs(s.t)} of marching.` : ''}</span></p>{s.also.length > 0 && <p className="small ac">{s.also.join(' ')}</p>}</>}
+    <div className="row wrap">{!s.no && <Btn k="red big2" onClick={() => go(s)}>{s.war ? 'Declare war and attack' : 'Attack anyway'}</Btn>}{!s.no && s.war && <Btn onClick={() => { if (store.do({ c: 'war', to: s.who })) back(); }} tp={() => <T h="Only declare war">The war begins, but your armies stay where they are until you send them.</T>}>Only declare war</Btn>}<Btn k="gh" onClick={back}>Cancel</Btn></div></>;
+}
+/** Haggling over exactly the thing that was clicked. */
+export function BargainBtn({ p }: { p: number }) {
+  const g = store.game!, who = g.s.provs[p].o, stake = { give: [], get: [{ k: 'prov' as const, n: p }] }, no = useEvery(g => { if (who < 0) return ''; const d = stakeDeal(g, who, stake); return typeof d === 'string' ? p === g.civ(who).capital ? 'No nation sells its capital.' : d === 'Not available' ? 'They will not part with this.' : d : haggleIssue(g, who); }, p + ':' + who); if (who < 0 || who === g.s.player || g.civ(who).kind === 'barb') return null;
+  const h = g.player.haggle; if (h && !h.end) return <Btn k="pri" onClick={() => store.go('diplomacy', { talk: h.who, council: false, market: false })}><I n="diplomacy" s={17} />Back to the talks</Btn>;
+  return <Btn why={no} onClick={() => sitDown(who, 'own', stake)} tp={() => <T h="Bargain for it">Sit down with {g.civ(who).leader} and argue about the price of exactly this. You can pay in gold, and add supplies or a technology.</T>}><I n="diplomacy" s={17} />Bargain for it</Btn>;
+}

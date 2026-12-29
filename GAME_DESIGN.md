@@ -47,3 +47,12 @@ Military domination, economic supremacy, scientific advancement, diplomatic lead
 
 ## Loyalty
 Only conquered cities need care. Two units in the city, or gifts, bring it to 60 loyalty; it then accepts its new nation for good (`City.home`). Founded and bought cities never move below 50 by themselves. Civil war through very low stability is separate.
+
+## Keeping it lively
+
+- **Powers.** Spirit fills all the time and pays for six powers.
+- **Cards.** Pick one of three. Each lasts forever, and three or five of a color give a set bonus.
+- **Adventures.** A beam on the map, a time limit, and sometimes a rival on the way.
+- **Automatic speed.** The clock hurries through quiet times and slows down when something happens.
+- **Click what you want.** Any foreign land, city or army has Attack and, where it can be sold, Bargain for it.
+- **Cities build by themselves** unless the player switches that off.

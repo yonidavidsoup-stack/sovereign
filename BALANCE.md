@@ -43,7 +43,7 @@ Research in the Classical and Medieval ages was made cheaper after these runs sh
 
 - Tribute is at most 45% of what a nation holds, or 160 gold times its age factor times 1.4 (0.8 for small settlements), once in six years. A refused threat that is not carried out within two minutes weakens later threats for 15 minutes.
 - Pillage pays about 60 to 350 gold for each province in the first three ages, then nothing there for four minutes. The land yields 35% meanwhile. The first version paid three times as much, which was more than half a year's income.
-- Loyalty: each unit in a city adds 6, up to 24. Gifts add 30 at once, every 150 seconds.
+- Loyalty concerns conquered cities only. Two units settle one in about two minutes, gifts at once; at 60 it is settled for good.
 - A city must be below 12 loyalty, and warned for 40 seconds, before it leaves. A civil war needs stability below 14 and 60 seconds of warning, and cannot come again for 15 minutes.
 - War weariness stops at 80. Without a limit it passed 190 in long wars, and stability stayed at 0 for good.
 - Storehouses hold 4,000 times the age factor in the first four ages, and more after that. Above that, 5% a month spoils (2.5% for gold). Before, a careful builder held 280,000 to 430,000 food after 30 minutes. Now it is 25,000 to 46,000.
@@ -68,3 +68,9 @@ Measured with `npm run playtest`, 18 to 24 minutes per game.
 - **Haggling.** The leader opens 26 to 40% above the usual price and has a hidden limit below it. In tests, a patient buyer paid 80% of the usual price, and silly offers never led to a deal.
 - **Commander.** In 32 battles between four kinds of army, the commander won 14, and always charging or always shooting won 8 each.
 - **Lone soldiers.** In one 18-minute game, 109 of 120 battles were lost, nearly all of them single soldiers on their way to join an army who walked into a whole enemy army. Soldiers on their way through now stop before a much stronger enemy.
+
+## Powers, cards, governors
+
+- Powers cost 45 to 100 spirit. Sets need three or five cards of one color.
+- A governor builds when it can pay 1.15 times the price. It keeps a guard of about a third of the strongest known neighbor, 80% of it in war, and pays for soldiers only out of plenty.
+- An attack sends the nearest armies until they have 1.7 times the strength of the defenders.

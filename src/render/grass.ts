@@ -1,0 +1,19 @@
+import * as THREE from 'three'; import { U } from './kit'; import { NOISE } from './noise';
+/** Grass and flowers around the place the camera looks at. They live on an endless tile that wraps around it, so walking the map costs nothing. */
+export class Grass {
+  mesh: THREE.Mesh; private u = { uC: { value: new THREE.Vector2() }, uS: { value: 40 }, uFade: { value: 1 } }; private geo: THREE.InstancedBufferGeometry; private max: number;
+  constructor(ter: Record<string, { value: any }>, n = 15000) {
+    this.max = n; const g = this.geo = new THREE.InstancedBufferGeometry(), p: number[] = [], nn: number[] = []; for (let b = 0; b < 4; b++) { const a = b * 1.7, c = Math.cos(a), s = Math.sin(a), ox = c * .07, oz = s * .07, w = .034, h = .8 + b % 2 * .35; p.push(ox - s * w, 0, oz + c * w, ox + s * w, 0, oz - c * w, ox * 2.3, h, oz * 2.3); for (let i = 0; i < 3; i++) nn.push(0, 1, 0); }
+    g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nn, 3)); const o = new Float32Array(n * 4); let s = 7; const r = () => (s = s * 16807 % 2147483647) / 2147483647; for (let i = 0; i < n * 4; i++) o[i] = r(); g.setAttribute('iO', new THREE.InstancedBufferAttribute(o, 4)); g.instanceCount = n;
+    const m = new THREE.MeshLambertMaterial({ side: THREE.DoubleSide }); m.onBeforeCompile = q => {
+      Object.assign(q.uniforms, ter, this.u, { uTime: U.time }); q.vertexShader = q.vertexShader.replace('#include <common>', `#include <common>\nattribute vec4 iO; uniform vec2 uC,uSize; uniform float uS,uFade,uTime; uniform sampler2D tH,tBio,tFog,tBd; varying vec3 vCol; ${NOISE}`).replace('#include <begin_vertex>', `
+        vec2 w = mod(iO.xy*uS - uC, uS) - uS*.5 + uC; vec2 uv = w/uSize; float h = texture2D(tH,uv).r, hx = texture2D(tH,(w+vec2(.4,0.))/uSize).r, hz = texture2D(tH,(w+vec2(0.,.4))/uSize).r; vec4 bio = texture2D(tBio,uv); vec4 bd = texture2D(tBd,uv); float patchy = fb(w*.4+3.);
+        float k = smoothstep(.17,.26,h)*(1.-smoothstep(1.7,2.3,h))*(1.-smoothstep(.10,.22,abs(hx-h)+abs(hz-h)))*(1.-smoothstep(.12,.3,bio.a))*step(.6,texture2D(tFog,uv).r)*(1.-smoothstep(.3,.6,bd.g)); k *= smoothstep(-.06,.05,bio.g-bio.r+.05); k *= smoothstep(.3,.55,patchy)*.75+.25; k *= smoothstep(uS*.5,uS*.36,distance(w,uC))*uFade; k *= step(0.,uv.x)*step(uv.x,1.)*step(0.,uv.y)*step(uv.y,1.);
+        float sz = (.19+iO.z*.2)*k, an = iO.w*6.283, ca = cos(an), sa = sin(an); vec3 q3 = position*vec3(1.25,1.,1.25)*sz; q3.xz = mat2(ca,-sa,sa,ca)*q3.xz; float gust = sin(uTime*1.7+w.x*.55+w.y*.35)*.5+sin(uTime*3.1+w.x*1.7)*.2+vn(w*.25+uTime*.6)-.5; q3.xz += vec2(.42,.2)*gust*position.y*sz; vec3 transformed = vec3(w.x,h-.015,w.y)+q3; if (k < .02) transformed.y = -9.;
+        vec3 gc = bio.rgb*bio.rgb*(.62+.5*patchy); gc = mix(gc*.72, gc*vec3(1.5,1.55,1.0)+.015, position.y); float fl = step(.93,iO.z)*step(.5,vn(w*.12)); vec3 fc = iO.w<.34?vec3(.95,.86,.8):iO.w<.67?vec3(.95,.62,.12):vec3(.62,.3,.75); vCol = mix(gc, fc, fl*smoothstep(.55,.8,position.y));`);
+      q.fragmentShader = q.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vCol;').replace('#include <color_fragment>', 'diffuseColor.rgb = vCol;').replace('#include <normal_fragment_begin>', 'vec3 normal = normalize(vNormal); vec3 nonPerturbedNormal = normal;'); };
+    m.customProgramCacheKey = () => 'grass'; this.mesh = new THREE.Mesh(g, m); this.mesh.frustumCulled = false; this.mesh.receiveShadow = true;
+  }
+  aim(x: number, z: number, d: number, amount: number) { const f = Math.max(0, Math.min(1, (58 - d) / 18)); this.mesh.visible = f > .01 && amount > .4; if (!this.mesh.visible) return; const s = Math.max(22, d * 1.25); this.u.uC.value.set(x, z - d * .1); this.u.uS.value = s; this.u.uFade.value = f; this.geo.instanceCount = Math.round(this.max * Math.min(1, amount)); }
+  dispose() { this.geo.dispose(); (this.mesh.material as THREE.Material).dispose(); }
+}
