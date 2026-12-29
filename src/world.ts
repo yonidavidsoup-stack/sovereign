@@ -3,11 +3,13 @@ import { store } from './store'; import * as saves from './persistence'; import 
 const ID = 'auto', EVERY = 25e3;
 export const world: { state: 'loading' | 'new' | 'ready' | 'broken' | 'elsewhere'; why: string; away: { s: number; got: Record<string, number> } | null; kept: number } = { state: 'loading', why: '', away: null, kept: 0 };
 const set = (x: Partial<typeof world>) => { Object.assign(world, x); store.bump(); };
+/** Set by the sync, so that it hears about every save. */
+export const after: { save: () => void } = { save: () => { } };
 let busy: Promise<unknown> | null = null, at = -1, warned = false; const tab = Math.random().toString(36).slice(2); const talk = typeof BroadcastChannel === 'undefined' ? null : new BroadcastChannel('sovereign');
 /** Writes the world down. Calls that overlap share one write. */
 export async function keep(force = false): Promise<boolean> {
   const g = store.game; if (!g || world.state !== 'ready' || g.s.settings.mode === 'observer') return false; if (busy) { await busy; if (!force) return true; } if (!force && g.s.time === at) return true;
-  at = g.s.time; const p = saves.save(ID, g, 'Your world').then(() => { world.kept = Date.now(); warned = false; return true; }, () => { if (!warned) { warned = true; store.toast('Your browser refuses to store the game. Private windows often do. Download a copy in Settings to be safe.', 'error'); } return false; }); busy = p; const ok = await p; busy = null; return ok;
+  at = g.s.time; const p = saves.save(ID, g, 'Your world').then(() => { world.kept = Date.now(); warned = false; return true; }, () => { if (!warned) { warned = true; store.toast('Your browser refuses to store the game. Private windows often do. Download a copy in Settings to be safe.', 'error'); } return false; }); busy = p; const ok = await p; busy = null; if (ok) after.save(); return ok;
 }
 export async function openWorld() {
   if (!talk) { /* very old browser: no check for a second tab */ } else { talk.onmessage = e => { if (e.data !== tab && world.state === 'ready') { store.paused = true; set({ state: 'elsewhere' }); } }; }
@@ -23,6 +25,8 @@ export async function begin(s: Settings) { if (store.game && world.state === 're
 export const earlier = async (): Promise<SaveMeta[]> => (await saves.list()).filter(m => m.id !== ID && m.id !== 'safe');
 /** Goes back to a world that was put aside. The present one takes its place on the shelf. */
 export async function goBack(id: string) { const s = await saves.read(id); await keep(true); await saves.copy(ID, 'old-' + Date.now(), store.game ? `${store.game.player.name}, year ${store.game.year()}` : 'An earlier world'); store.loadState(s); ready(); if (await keep(true)) await saves.remove(id); }
-export async function bring(txt: string) { const s = saves.validate(txt); if (world.state === 'ready' && store.game) { await keep(true); await saves.copy(ID, 'old-' + Date.now(), `${store.game.player.name}, year ${store.game.year()}`); } store.loadState(s); ready(); await keep(true); }
+/** Shows a newer state of the same world, from another device. */
+export async function swap(s: any, gone = 0) { const v = store.view, f = store.paused; store.loadState(s); ready(gone); if (f) store.paused = true; if (v !== 'menu' && v !== 'battle' && v !== 'city') store.view = v; at = store.game!.s.time; await saves.save(ID, store.game!, 'Your world').catch(() => { }); }
+export async function bring(txt: string, gone = 0) { const s = saves.validate(txt); if (world.state === 'ready' && store.game) { await keep(true); await saves.copy(ID, 'old-' + Date.now(), `${store.game.player.name}, year ${store.game.year()}`); } store.loadState(s); ready(gone); await keep(true); }
 /** Takes the world over from another tab: the newest state is read from storage first. */
 export const here = () => location.reload();

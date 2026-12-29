@@ -1,0 +1,11 @@
+{
+  "rules": {
+    "w": {
+      "$code": {
+        ".read": "$code.length === 12",
+        ".write": "$code.length === 12 && newData.exists()",
+        ".validate": "newData.hasChildren(['n', 'm', 'd']) && newData.child('n').isNumber() && newData.child('n').val() === (data.exists() ? data.child('n').val() + 1 : 1) && newData.child('m/n').val() === newData.child('n').val() && newData.child('d').isString() && newData.child('d').val().length < 600000"
+      }
+    }
+  }
+}

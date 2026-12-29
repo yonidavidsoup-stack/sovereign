@@ -77,3 +77,8 @@ Not tested: frame rate since the situation panel and council were added (interfa
 - Soldiers, horses and elephants rebuilt, with metal that reflects the sky
 - Buildings with framed windows, plank doors, ridged roofs and glass that lights up at night
 - New finish for every menu; on a phone you now see the leader or unit above the panel
+- Phones: the next step always at the bottom, zoom and home buttons, bigger targets, a city panel that folds away; slow phones now really get a lighter picture
+- Phone mode and computer mode on any device (More, or Settings)
+- New world from the menu; the old one is put aside
+- The same world on several devices (`src/cloud.ts`, `src/sync.ts`): ready and tested against a stand-in, waits for the address of an online storage in `VITE_CLOUD`
+- Trees with real leaves and needles, cobbled roads, a sharper picture

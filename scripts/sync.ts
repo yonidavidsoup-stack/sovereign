@@ -1,0 +1,10 @@
+/** Two devices, one world: packing, sending, and noticing when both played on. Runs against a stand-in with the same rules as the real storage. */
+import { serve } from './syncserver'; process.env.VITE_CLOUD = ''; const S = serve(5297), C0 = await import('../src/cloud'); import { DEFAULTS, newGame, step } from '../src/sim/engine';
+let ok = 0, bad = 0; const is = (n: string, v: boolean) => { if (v) ok++; else { bad++; console.log('FAIL', n); } };
+const real: any = globalThis.fetch; globalThis.fetch = ((u: any, o: any) => real(String(u).startsWith('/w') ? 'http://localhost:5297' + u : u, o)) as typeof fetch;
+const g = newGame({ ...DEFAULTS, seed: 5, startAge: 3 }); for (let i = 0; i < 300; i++) step(g); g.stale = true; const txt = JSON.stringify(g.s), m = { dev: 'A', at: 1, civ: 'x', year: 1 };
+is('packs and unpacks', await C0.unpack(await C0.pack(txt)) === txt); is('gets much smaller', (await C0.pack(txt)).length < txt.length / 3); const code = C0.newCode();
+is('codes can be typed loosely', C0.cleanCode(' ' + C0.showCode(code).toLowerCase() + ' ') === code); is('wrong codes are refused', !C0.cleanCode('hello') && !C0.cleanCode('0000-0000-0000')); is('codes differ', new Set(Array.from({ length: 500 }, () => C0.newCode())).size === 500);
+is('nothing there at first', await C0.pull(code) === null && await C0.peek(code) === null); is('first version is taken', await C0.push(code, 1, m, txt)); const r = await C0.pull(code); is('comes back the same', JSON.stringify(r!.s) === txt && r!.n === 1 && r!.m.dev === 'A');
+is('the next version is taken', await C0.push(code, 2, { ...m, dev: 'B' }, txt)); is('a second device with old news is refused', !await C0.push(code, 2, m, txt)); is('no version can be skipped', !await C0.push(code, 9, m, txt)); is('peek tells who', (await C0.peek(code))!.m.dev === 'B' && (await C0.peek(code))!.n === 2);
+S.off = true; let threw = 0; await C0.push(code, 3, m, txt).catch(() => threw++); await C0.peek(code).catch(() => threw++); is('no service is an error, not a refusal', threw === 2); S.close(); console.log(`${ok} checks passed, ${bad} failed`); process.exit(bad ? 1 : 0);
