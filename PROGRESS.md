@@ -96,3 +96,5 @@ Not tested: frame rate since the situation panel and council were added (interfa
 - New boulders, leafy bushes, palm fronds, fuller trees. Soldiers and townspeople use their smooth version close to the camera (computers only). City streets are painted at twice the size.
 - The lens blur near the camera is almost gone. Only what is on screen is drawn: land in tiles, units, and clouds over unknown land. Sharpness that was lowered on a slow stretch comes back once the game runs well (`Stage.adapt`).
 - `await speed(true)` in the dev console times one picture with parts switched off.
+- A turned or tipped view shows "Straighten the view" (or press R; H also straightens). A small slip during a right-click no longer turns the camera. See `OrbitCam.level`.
+- "Top view" (or Z) looks straight down and is remembered. Right-drag down reaches it from any zoom, and a mostly straight drag no longer turns and tips at once.
