@@ -73,7 +73,7 @@ export function cityCalc(g: Game, c: City): CityCache {
   }
   if (G.river) raw.food *= 1.15; raw.gold += pop * .16 * TAXES[civ.tax].gold; raw.research += pop * .09;
   const why = [{ l: 'Base contentment', v: 5 }, { l: 'Buildings', v: bh * .6 }, { l: 'Rising expectations', v: -Math.min(3, civ.age) * 2.5 - Math.max(0, civ.age - 3) * 1.8 }, { l: 'Traditions, technology and luxuries', v: m.happy || 0 }, { l: 'Crowding', v: -pop * .13 / (1 + Math.max(0, civ.age - 3) * .15) }, { l: 'Taxes', v: TAXES[civ.tax].happy }, { l: 'War weariness', v: -civ.weary * .1 }, { l: 'City focus', v: f.happy || 0 }];
-  if (pop > housing) why.push({ l: 'Not enough housing', v: -Math.min(6, (pop - housing) * .5) }); if (civ.res.food <= 0) why.push({ l: 'Starvation', v: -8 }); if (c.orig !== c.civ && c.loyal < 60) why.push({ l: 'Recently conquered', v: -4 }); const extra = g.c(c.civ).cities.length; if (extra > 4) why.push({ l: 'Large empire', v: -(extra - 4) * .5 });
+  if (pop > housing) why.push({ l: 'Not enough housing', v: -Math.min(6, (pop - housing) * .5) }); if (civ.res.food <= 0) why.push({ l: 'Starvation', v: -8 }); if (!settled(c) && c.loyal < SETTLED) why.push({ l: 'Recently conquered', v: -4 }); const extra = g.c(c.civ).cities.length; if (extra > 4) why.push({ l: 'Large empire', v: -(extra - 4) * .5 });
   const happy = why.reduce((s, x) => s + x.v, 0), hf = Math.max(.65, Math.min(1.25, 1 + happy * .02)), y: Record<string, number> = {};
   for (const k in raw) { let v = raw[k] * (1 + (m[k + 'Pct'] || 0) + (f[k] || 0)); if (k !== 'food' && k !== 'culture') v *= hf; v *= bulk(k, civ.age); if (c.loyal < 40) v *= .5; y[k] = v; }
   if ((g.s.provs[c.prov].fall || 0) > g.s.time) for (const k in y) y[k] *= .4;
@@ -219,15 +219,20 @@ import { CULTURE } from '../data/civs';
 export const syllables = (c: Civ): [string[], string[]] => CULTURE[c.culture]?.syl || [['Oak', 'Reed', 'Salt', 'Thorn'], ['ford', 'mere', 'wick', 'ton']];
 /** Soldiers in a city keep it loyal: 6 points for each unit, up to 24. */
 export const garrison = (g: Game, c: City) => Math.min(24, 6 * g.c(c.civ).armies.reduce((s, a) => s + (a.prov === c.prov && !isScout(a) && !isFleet(a) ? a.units.length : 0), 0));
-/** The loyalty a city moves toward. */
-export const loyalTarget = (g: Game, c: City) => { const civ = g.civ(c.civ); return Math.max(0, Math.min(100, 60 + (g.ct[c.id]?.happy || 0) * 3 + (civ.stability - 50) * .4 + c.b.reduce((s, b) => s + (BLD[b.id].mods?.cityLoyal || 0), 0) + (c.orig === c.civ ? 15 : -10) + garrison(g, c))); };
+/** A conquered city accepts its new nation for good at this loyalty. */
+export const SETTLED = 60;
+/** Founded, bought or won over: such a city never rebels by itself. */
+export const settled = (c: City) => c.orig === c.civ || c.home === c.civ;
+export const settle = (g: Game, c: City) => { if (settled(c) || c.loyal < SETTLED) return; c.home = c.civ; delete g.civ(c.civ).next['rev' + c.id]; if (c.civ === g.s.player) g.news('info', `${c.name} has settled down. It is yours for good.`, { big: g.s.time - (c.taken ?? 0) < 600, prov: c.prov, civ: c.civ, hist: false }); };
+/** The loyalty a city moves toward. Settled cities stay above 50, and two units are enough to win over any other. */
+export const loyalTarget = (g: Game, c: City) => { const civ = g.civ(c.civ); const own = settled(c), gar = garrison(g, c); return Math.max(own ? 50 : gar >= 12 ? 75 : 0, Math.min(100, 60 + (g.ct[c.id]?.happy || 0) * 3 + (civ.stability - 50) * .4 + c.b.reduce((s, b) => s + (BLD[b.id].mods?.cityLoyal || 0), 0) + (own ? 15 : -10) + gar)); };
 /** Gifts and privileges: loyalty at once, for gold. */
 export const calmCost = (g: Game, c: City): Cost => ({ gold: Math.round((60 + c.pop * 5) * wealth(g.civ(c.civ).age) * costMul(g)) });
 export const calmIssue = (g: Game, c: City) => { const t = (g.civ(c.civ).next['calm' + c.id] || 0) - g.s.time; return c.loyal > 85 ? 'They are loyal already.' : t > 0 ? `They had gifts not long ago. Again in ${Math.ceil(t)} seconds.` : ''; };
 function cityStep(g: Game, c: City, f: number) {
   const q = g.ct[c.id]; if (!q) return; const civ = g.civ(c.civ), m = g.c(c.civ).mods; c.pop = Math.max(1, c.pop + q.growth * f); civ.st.bigCity = Math.max(civ.st.bigCity || 0, c.pop);
   if (c.wall < 1 && !g.s.battles.some(b => b.city === c.id)) c.wall = Math.min(1, c.wall + .02 * f);
-  const lt = loyalTarget(g, c); c.loyal += Math.max(-1.2, Math.min(1.2, (lt - c.loyal) * .06)) * f * (c.loyal < lt && civ.gov === 'empire' && c.orig !== c.civ ? .6 : 1);
+  const lt = loyalTarget(g, c); c.loyal += Math.max(-1.2, Math.min(1.2, (lt - c.loyal) * .06)) * f * (c.loyal < lt && civ.gov === 'empire' && !settled(c) ? .6 : 1); settle(g, c);
   if (c.q.length) delete c.idle; else c.idle ??= g.s.time; const par = 1 + (m.buildSlots || 0); let changed = false;
   for (let i = 0; i < Math.min(par, c.q.length); i++) c.q[i].p += DT;
   for (const it of [...c.q]) if (it.p >= it.t) {

@@ -1,0 +1,19 @@
+import type { Deal, Game, Item } from './core'; import type { ResId } from '../data/types';
+import { TREATY, dealIssue, itemText, legal } from './dip'; import { pays, price, sellersOf } from './market'; import { TECH, TECHS } from '../data/techs'; import { AGES } from '../data/ages'; import { provName } from './places';
+/** Everything you could ask one nation for, or sell to it. What is impossible now is listed too, with the reason. */
+export type WishCat = 'tech' | 'land' | 'res' | 'pact' | 'war' | 'sell';
+export interface Wish { cat: WishCat; key: string; name: string; give: Item[]; get: Item[]; /** Usual price, or what they pay when `cat` is 'sell'. */ gold: number; /** Why it cannot be had now, or ''. */ no: string; d: Deal; /** One of your technologies they would take instead of gold. */ swap?: string; sd?: Deal }
+export const STEP = [50, 100, 200, 400, 600, 900, 1500, 2500, 4000, 6000, 9000, 14000, 20000, 30000, 45000, 70000];
+export function wishes(g: Game, who: number): Wish[] {
+  const c = g.player, me = c.id, F = g.civ(who), out: Wish[] = []; if (!F?.alive || F.kind === 'barb' || g.pair(me, who).war) return out;
+  const ask = (cat: WishCat, key: string, name: string, give: Item[], get: Item[], no = '') => { const d: Deal = { from: me, to: who, give, get }; no ||= dealIssue(g, d); const gold = no ? 0 : price(g, d); if (!no && !isFinite(gold)) no = 'They would never agree to this.'; out.push({ cat, key, name, give, get, gold, no, d: gold ? { ...d, give: [...give, { k: 'gold', n: gold }] } : d }); };
+  for (const t of TECHS) if (F.techs[t.id] && !c.techs[t.id]) { const pre = t.pre.filter(p => !c.techs[p]).map(p => TECH[p].name), i: Item = { k: 'tech', id: t.id }; ask('tech', 't' + t.id, t.name, [], [i], t.age > c.age ? `Reach the ${AGES[t.age].name} first.` : pre.length ? `Learn ${pre.join(' and ')} first.` : legal(g, who, me, i) ? `You are still studying what they taught you last. Ready in ${Math.max(1, Math.ceil((c.next['taught' + who] || 0) - g.s.time))} seconds.` : ''); const w = out.at(-1)!; if (!w.no) { const s = sellersOf(g, t.id, [F])[0]; if (s?.swap) { w.swap = s.swap; w.sd = s.sd; } } }
+  for (const p of g.c(who).provs) { const near = g.geo.provs[p].nb.some(n => g.s.provs[n].o === me), city = g.cityAt(p); if (near || city) ask('land', 'p' + p, city ? `${city.name} (city)` : provName(g, p), [], [{ k: 'prov', n: p }], p === F.capital ? 'A nation never sells its capital.' : ''); }
+  for (const r of ['food', 'wood', 'stone', 'ore'] as ResId[]) { const N = STEP[c.age], n = [N, N / 2, N / 4].map(Math.round).find(n => F.res[r] >= n * 2); ask('res', 'r' + r, `${n || N} ${r}`, [], [{ k: 'res', r, n: n || N }], n ? '' : 'They have too little of it themselves.'); }
+  for (const k of Object.keys(TREATY) as Item['k'][]) ask('pact', k, TREATY[k].name, [{ k }], []);
+  if (F.kind === 'major') for (const w of g.s.civs) if (w.alive && w.kind === 'major' && w.id !== me && w.id !== who && g.knows(me, w.id)) ask('war', 'w' + w.id, `War on ${w.name}`, [], [{ k: 'war', to: w.id }], g.pair(who, w.id).war ? 'They are at war with each other already.' : g.pair(who, w.id).tr.ally ? 'They are allies.' : '');
+  const sell = (i: Item, key: string) => { const d: Deal = { from: me, to: who, give: [i], get: [] }; let no = dealIssue(g, d); const gold = no ? 0 : pays(g, d); if (!no && gold < 10) no = 'They cannot pay enough for it.'; out.push({ cat: 'sell', key, name: itemText(g, i), give: [i], get: [], gold: no ? 0 : gold, no, d: { ...d, get: [{ k: 'gold', n: gold }] } }); };
+  for (const r of ['food', 'wood', 'stone', 'ore'] as ResId[]) if (c.res[r] >= STEP[c.age] * 2) sell({ k: 'res', r, n: STEP[c.age] }, 'R' + r);
+  for (const t of TECHS) if (c.techs[t.id] && !F.techs[t.id] && t.age <= F.age) sell({ k: 'tech', id: t.id }, 's' + t.id);
+  const rank = (w: Wish) => w.no ? 1e15 : w.cat === 'sell' ? -w.gold : w.gold; return out.sort((a, b) => rank(a) - rank(b));
+}

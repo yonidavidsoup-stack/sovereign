@@ -41,3 +41,9 @@ The rules must be worth playing for a builder and for a raider. Two leaders are 
 ## Victory
 
 Military domination, economic supremacy, scientific advancement, diplomatic leadership or cultural dominance. Each can be switched off, and play can go on after any of them.
+
+## Asking for things
+`wishes()` lists everything one nation has, with a price or the reason why not. Nothing is hidden. Anything worth 20 gold or more, and any combined offer, can be haggled over (`stakeDeal`, haggle key `own`).
+
+## Loyalty
+Only conquered cities need care. Two units in the city, or gifts, bring it to 60 loyalty; it then accepts its new nation for good (`City.home`). Founded and bought cities never move below 50 by themselves. Civil war through very low stability is separate.

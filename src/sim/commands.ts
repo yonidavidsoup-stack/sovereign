@@ -2,7 +2,7 @@ import { Game, type Army, type Deal, type Item } from './core'; import * as E fr
 import { shell } from './sea'; import { buyGood } from './shop'; import { away, rebirth } from './lasting'; import { answerWager } from './wager';
 /** Every change a civilization makes, human or AI, goes through exec(). This is the seam for an authoritative multiplayer server. */
 export type Cmd =
-  | { c: 'research'; id: string; front?: boolean } | { c: 'unqueue'; id: string } | { c: 'fav'; id: string } | { c: 'autoResearch'; on: boolean } | { c: 'aim'; k: string } | { c: 'haggle'; who: number; key: string } | { c: 'bargain'; m: Move } | { c: 'help'; k: HelpId; on: boolean } | { c: 'age' }
+  | { c: 'research'; id: string; front?: boolean } | { c: 'unqueue'; id: string } | { c: 'fav'; id: string } | { c: 'autoResearch'; on: boolean } | { c: 'aim'; k: string } | { c: 'haggle'; who: number; key: string; /** For the key 'own': anything the two of you could exchange. */ d?: Stake } | { c: 'bargain'; m: Move } | { c: 'help'; k: HelpId; on: boolean } | { c: 'age' }
   | { c: 'build'; city: number; b: string; x?: number; y?: number } | { c: 'upgrade'; city: number; x: number; y: number; b: string } | { c: 'demolish'; city: number; x: number; y: number; b: string } | { c: 'moveB'; city: number; x: number; y: number; nx: number; ny: number } | { c: 'cancelB'; city: number; i: number } | { c: 'train'; city: number; u: string } | { c: 'cancelT'; city: number; i: number } | { c: 'focus'; city: number; f: string } | { c: 'autoCity'; city: number; on: boolean } | { c: 'renameCity'; city: number; n: string }
   | { c: 'claim'; p: number } | { c: 'dev'; p: number } | { c: 'found'; p: number }
   | { c: 'move'; a: number; p: number } | { c: 'stop'; a: number } | { c: 'merge'; a: number; b: number } | { c: 'split'; a: number; units: number[] } | { c: 'disband'; a: number; u?: number } | { c: 'renameArmy'; a: number; n: string } | { c: 'renameUnit'; a: number; u: number; n: string } | { c: 'autoArmy'; a: number; on: boolean } | { c: 'upgradeUnits'; a: number } | { c: 'commander' } | { c: 'assign'; m: number; a: number } | { c: 'skill'; m: number; s: string } | { c: 'dismiss'; m: number } | { c: 'equip'; cls: string }
@@ -27,7 +27,7 @@ export const investCost = (g: Game, i: number, k: string) => Math.round(INVEST[k
 export const loanTerms = (g: Game, i: number) => { const n = Math.round(150 + Math.max(0, g.c(i).inc.gold) * 14); return { n, per: Math.max(3, Math.round(n * 1.25 / 60)), total: Math.round(n * 1.25) }; };
 export const upgradeCost = (g: Game, civ: number, t: string) => { const to = UNIT[t].up; if (!to) return null; const a = E.unitCost(g, civ, t), b = E.unitCost(g, civ, to), r: any = {}; for (const k in b) { const v = Math.round(((b as any)[k] - ((a as any)[k] || 0) * .8) * .8); if (v > 0) r[k] = v; } r.gold = (r.gold || 0) + 10 * (UNIT[to].age + 1); return r; };
 
-import { haggle, startHaggle, type Move } from './bargain'; import { setHelp, type HelpId } from './helpers';
+import { haggle, startHaggle, type Move, type Stake } from './bargain'; import { setHelp, type HelpId } from './helpers';
 const BRANCHES = ['civics', 'economy', 'science', 'military', 'diplomacy', 'government'];
 export function exec(g: Game, me: number, m: Cmd): string {
   const s = g.s, c = g.civ(me); if (me === s.player) g.stale = true; if (m.c === 'rebirth') return me === s.player ? rebirth(g) : ''; if (!c.alive) return 'Your civilization has fallen.'; const city = 'city' in m ? s.cities[m.city] : undefined; if ('city' in m && (!city || city.civ !== me)) return 'Not your city.'; const army = 'a' in m && m.c !== 'assign' ? s.armies[m.a] : undefined; if ('a' in m && m.c !== 'assign' && (!army || army.civ !== me)) return 'Not your army.';
@@ -39,7 +39,7 @@ export function exec(g: Game, me: number, m: Cmd): string {
     case 'unqueue': { const dep = (x: string): boolean => x === m.id || TECH[x].pre.some(p => !c.techs[p] && dep(p)); c.rq = c.rq.filter(q => !dep(q)); const r = c.research.find(r => r.id === m.id); if (r) { c.st['p_' + r.id] = r.p; c.research = c.research.filter(x => x !== r); } return ''; }
     case 'fav': c.fav = c.fav.includes(m.id) ? c.fav.filter(f => f !== m.id) : [...c.fav, m.id]; return '';
     case 'autoResearch': c.autoR = m.on; if (!m.on) delete c.aim; return '';
-    case 'haggle': return me === s.player ? startHaggle(g, m.who, m.key) : 'Only you can do that.'; case 'bargain': return me === s.player ? haggle(g, m.m) : 'Only you can do that.';
+    case 'haggle': return me === s.player ? startHaggle(g, m.who, m.key, m.d) : 'Only you can do that.'; case 'bargain': return me === s.player ? haggle(g, m.m) : 'Only you can do that.';
     case 'wager': return me === s.player ? answerWager(g, m.yes) : 'Not possible.'; case 'help': return setHelp(g, c, m.k, m.on);
     case 'aim': { if (m.k !== 'age' && m.k !== 'any' && !BRANCHES.includes(m.k)) return 'Unknown aim.'; c.autoR = true; if (m.k === 'any') delete c.aim; else c.aim = m.k; c.rq = []; return ''; }
     case 'age': { if (!E.canAge(g, c)) return `Learn ${AGES[c.age].need} technologies of this age first.`; if (e = pay(E.ageCost(g, c))) return e; c.ageP = AGES[c.age].time * E.timeMul(g); return ''; }
@@ -59,7 +59,7 @@ export function exec(g: Game, me: number, m: Cmd): string {
     case 'gmove': case 'ghalt': case 'gather': case 'ghome': case 'stance': case 'group': return groupOrder(g, me, m);
     case 'pillage': { let n = 0, err = 'Those armies are gone.'; for (const i of m.ids) { const a = s.armies[i]; if (!a || a.civ !== me) continue; const x = pillageIssue(g, me, a); if (x) { err = x; continue; } pillage(g, a); n++; } return n ? '' : err; }
     case 'sack': { if (e = sackIssue(g, me, city!)) return e; sack(g, city!); return ''; }
-    case 'calm': { if (e = E.calmIssue(g, city!)) return e; if (e = pay(E.calmCost(g, city!))) return e; city!.loyal = Math.min(100, city!.loyal + 30); c.next['calm' + city!.id] = s.time + 150; return ''; }
+    case 'calm': { if (e = E.calmIssue(g, city!)) return e; if (e = pay(E.calmCost(g, city!))) return e; city!.loyal = Math.max(E.SETTLED, Math.min(100, city!.loyal + 30)); E.settle(g, city!); c.next['calm' + city!.id] = s.time + 150; return ''; }
     case 'rallyAt': { if (m.p < 0) { delete c.rally; return ''; } if (s.provs[m.p]?.o !== me) return 'Pick a province you own.'; c.rally = m.p; return ''; }
     case 'goal': return setGoal(g, c, m.city, m.b, m.x, m.y, m.up); case 'dropGoal': dropGoal(g, c); return ''; case 'work': return greatWork(g, c);
     case 'upgradeAll': { let n = 0; for (const b of [...city!.b].filter(b => b.id === m.b).sort((a, b) => a.lv - b.lv)) { const x = exec(g, me, { c: 'upgrade', city: m.city, x: b.x, y: b.y, b: b.id }); if (!x) n++; else if (!n) e = x; } return n ? '' : e || 'Nothing to upgrade.'; }
