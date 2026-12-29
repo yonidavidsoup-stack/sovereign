@@ -56,3 +56,6 @@ Only conquered cities need care. Two units in the city, or gifts, bring it to 60
 - **Automatic speed.** The clock hurries through quiet times and slows down when something happens.
 - **Click what you want.** Any foreign land, city or army has Attack and, where it can be sold, Bargain for it.
 - **Cities build by themselves** unless the player switches that off.
+
+## Talking to leaders
+Every leader reacts to what was actually said, in their own voice, and takes the player's tone to heart. Insults linger until an apology or some kindness; jokes loosen them up. Words alone never change deals: those stay with the rules.

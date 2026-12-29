@@ -1,9 +1,9 @@
 import { Game, type Deal, type Item } from './core';
 import { allyTalk, cityIn, type Fx } from './ally'; import { TAKES, TOPICS } from '../data/allyvoices';
-import { attitude, counter, dealIssue, evaluate, itemText, legal, memVal, stats, TREATY, worth } from './dip'; import { warScore } from './war'; import { TECH } from '../data/techs'; import { demand } from './plunder'; import { provIn, provName } from './places'; import { VOICES, type Voice } from '../data/voices';
+import { attitude, counter, dealIssue, evaluate, itemText, legal, memVal, stats, TREATY, worth } from './dip'; import { warScore } from './war'; import { TECH } from '../data/techs'; import { demand } from './plunder'; import { provIn, provName } from './places'; import { VOICES, type Voice } from '../data/voices'; import { air, bondOf, fill, hear, likes, subject, thing, toneOf, type Bond } from './persona'; import type { Tone } from '../data/tones';
 /** Offline conversation engine: reads intent and terms from free text, slang included, answers in the leader's own voice, and proposes validated deals.
  *  It never changes game state itself – it returns text and an optional Deal, which goes through the normal command checks. */
-export interface Reply { txt: string; deal?: Deal; mood?: number; fx?: Fx[] }
+export interface Reply { txt: string; deal?: Deal; mood?: number; fx?: Fx[]; /** Small talk, no business in it. */ free?: 1 }
 export const voiceOf = (c: { culture: string; seed: number }): Voice => VOICES[c.culture] || VOICES['m' + (c.seed % 2)];
 export const firstWords = (c: { culture: string; seed: number }) => voiceOf(c).meet;
 
@@ -33,7 +33,18 @@ const SMALL: [keyof Voice, RegExp][] = [
 ];
 const HELLO = /\b(hello|hi|hey|yo|sup|greetings|good (day|morning|evening|afternoon)|howdy|what is (up|good|new|poppin\w*|happening)|welcome|salutations|hail)\b/;
 
+/** Every answer is colored by how the player speaks: rude, kind, joking or formal, now and before. */
 export function talk(g: Game, me: number, to: number, raw: string): Reply {
+  const L = g.civ(to), n = normalize(raw), a = air(n), was = bondOf(L), sorry = /\b(sorry|apolog\w*|forgive|my bad)\b/.test(n), b = hear(bondOf(L), a, sorry), r = answer(g, me, to, raw, b), T = toneOf(L), past = g.s.inbox.filter(m => m.from === to && !m.me).slice(-16).map(m => m.txt);
+  const line = (k: Exclude<keyof Tone, 'fav' | 'soul'>) => { const f = T[k].split('|').filter(x => !past.some(q => q.includes(x)) && !r.txt.includes(x)); return f.length ? f[Math.floor(g.rng.next() * f.length)] : ''; }, roll = g.rng.next(), att = attitude(g, to, me); let pre = '', post = '';
+  if (r.free) {
+    if (a === 'rude') { if (was.h >= 1) post = line('cold'); } else if (sorry && was.h >= 1) pre = line('thaw'); else if (b.h >= 2) pre = line('sore');
+    else if (a === 'joking' && b.j >= 2 && roll < .4) pre = line('play'); else if (a === 'formal' && roll < .5) pre = line('form');
+    else { const t = b.told.find(x => !x.b && g.s.time - x.t > 25 && !n.includes(x.x.split(' ').at(-1)!)); if (t && !/\?/.test(r.txt) && roll < .6) { t.b = 1; post = fill(line('back'), t.x); } else if (att > 45 && roll < .22) post = line('close'); else if (att > 14 && !L.bond?.h && roll < .2) post = line('warm'); }
+  }
+  return { ...r, txt: [pre, r.txt, post].filter(Boolean).join(' '), fx: [...(r.fx || []), { k: 'bond', v: b }] };
+}
+function answer(g: Game, me: number, to: number, raw: string, b: Bond): Reply {
   const n = normalize(raw), s = ' ' + n + ' ', L = g.civ(to), v = voiceOf(L), att = attitude(g, to, me), st = stats(g, to, me), p = g.pair(me, to), has = (...w: string[]) => w.some(x => new RegExp('\\b' + x).test(s)), casual = CASUAL.test(n);
   // Leaders avoid repeating anything they said lately.
   const past = g.s.inbox.filter(m => m.from === to && !m.me).slice(-14).map(m => m.txt), before = g.s.inbox.filter(m => m.from === to).slice(-3, -1), said = (k: keyof Voice) => { const a = v[k].split('|'), f = a.filter(x => !past.some(q => q.includes(x))); const l = f.length ? f : a; return l[Math.floor(g.rng.next() * l.length)]; };
@@ -66,15 +77,22 @@ export function talk(g: Game, me: number, to: number, raw: string): Reply {
   if (has('your army', 'your soldiers', 'your troops', 'how strong', 'how big')) { const r = g.c(to).power / Math.max(5, g.c(me).power); return { txt: r > 1.4 ? 'Large enough that you asked. Larger than yours, I would say.' : r > .7 ? 'About the size of yours. Let us both find that comforting.' : 'Smaller than yours, as you surely know. We make up for it in stubbornness.' }; }
   if (has('what are you (doing|up to)', 'what is new', 'any news', 'the news', 'your people', 'your city', 'your country', 'your plans?\\b', 'your goal', 'happening', 'been up to')) return { txt: hey + situation(g, to) };
   // small talk; a greeting with nothing else in it is simply returned
-  const hot = SMALL.find(([k, r]) => r.test(k === 'huh' ? n : core)); if (hello && !hot && rest.split(' ').filter(Boolean).length < 2) return { txt: `${said(casual ? 'cas' : 'hi')}${p.war ? ' We are at war, you know.' : ''}`, mood: 1 };
-  if (hot) { const k = hot[0], mood = ({ thanks: 2, sorry: 5, praise: 3, love: 2, insult: -9, joke: 1, laugh: 1, how: 1 } as Record<string, number>)[k]; const neg = k === 'praise' && /\b(not|is not|are not|never)\b/.test(rest); return { txt: (k === 'bye' ? '' : hey) + said(neg ? 'insult' : k), mood: neg ? -4 : mood }; }
-  const open = before.at(-1)?.txt || '', wc = n.split(' ').length; if (wc < 4 && /\b(yes|sure|ok|cool|nice|good|fine|deal|alright|bet|great|right|true|agreed|perfect|word|got it|never mind)\b/.test(n)) return { txt: said('ok') }; if (wc < 4 && /\b(no|never|not really)\b/.test(n)) return { txt: open.includes('?') ? 'Fair enough. ' + said('st') : said('ok') }; if (/^why\b/.test(n)) return { txt: wc < 3 || has('you') ? explain(g, to, me, att) : said('q') };
+  const hot = SMALL.find(([k, r]) => r.test(k === 'huh' ? n : core)); if (hello && !hot && rest.split(' ').filter(Boolean).length < 2) return { txt: `${said(casual ? 'cas' : 'hi')}${p.war ? ' We are at war, you know.' : ''}`, mood: 1, free: 1 };
+  // Their own words come back: tastes, dares, questions and stories.
+  const T = toneOf(L), ask1 = subject(core || n, raw), own = (k: Exclude<keyof Tone, 'fav' | 'soul'>, x: string, y = '') => { const a = T[k].split('|'), key = (l: string) => l.replace(/\{[xy]\}/g, '~').split('~').sort((p, q) => q.length - p.length)[0].trim().slice(0, 40), f = a.filter(l => !past.some(q => q.includes(key(l)))), l = f.length ? f : a; return fill(l[Math.floor(g.rng.next() * l.length)], x, y); };
+  if (ask1?.k === 'fav') return { txt: hey + T.fav[ask1.i!], free: 1 };
+  if (ask1?.k === 'pick') { const f = likes(L, ask1.x) || !likes(L, ask1.y!); return { txt: hey + own('pick', f ? ask1.x : ask1.y!, f ? ask1.y : ask1.x), free: 1 }; }
+  if (ask1?.k === 'taste' && !/\b(me|you|my|I)\b/.test(ask1.x)) return { txt: hey + own(likes(L, ask1.x) ? 'pro' : 'con', ask1.x), free: 1 };
+  if (hot) { const k = hot[0], mood = ({ thanks: 2, sorry: 5, praise: 3, love: 2, insult: -9, joke: 1, laugh: 1, how: 1 } as Record<string, number>)[k]; const neg = k === 'praise' && /\b(not|is not|are not|never)\b/.test(rest); return { txt: (k === 'bye' ? '' : hey) + said(neg ? 'insult' : k), mood: neg ? -4 : mood, free: 1 }; }
+  const open = before.at(-1)?.txt || '', wc = n.split(' ').length; if (wc < 4 && /\b(yes|sure|ok|cool|nice|good|fine|deal|alright|bet|great|right|true|agreed|perfect|word|got it|never mind)\b/.test(n)) return { txt: said('ok'), free: 1 }; if (wc < 4 && /\b(no|never|not really)\b/.test(n)) return { txt: open.includes('?') ? 'Fair enough. ' + said('st') : said('ok'), free: 1 }; if (/^why\b/.test(n) && (wc < 3 || has('you'))) return { txt: explain(g, to, me, att) };
   // Whatever the subject, a leader has an opinion that fits their temperament.
   const about = TOPICS.find(([k, r]) => r.test(n) && !past.some(q => q.includes(TAKES[L.personality]?.[k] || '~'))), take = about && TAKES[L.personality]?.[about[0]]; 
-  const tail = () => g.rng.next() < .3 && !p.war && !past.some(q => q.includes('have you thought')) ? ` ${suggest(g, me, to)}` : '';
-  if (take && wc > 2) return { txt: hey + take + tail() };
-  if (/^(can|could|do|does|did|are|is|will|would|should|have|has|am|may|shall)\b/.test(rest || n)) return { txt: hey + said('yn') }; if (/^(who|what|when|where|which|how)\b/.test(rest || n) || raw.trim().endsWith('?')) return { txt: hey + said('q') + tail() };
-  if (/[a-z]{2}/.test(n) && wc > 1) return { txt: hey + said('st') + tail() }; return { txt: said('huh') };
+  const tail = () => g.rng.next() < .1 && !p.war && !past.some(q => q.includes('have you thought')) ? ` ${suggest(g, me, to)}` : '';
+  const it = thing(n, raw); if (it && /\b(i|my|we|our)\b/.test(n) && !b.told.some(x => x.x === it)) { b.told.push({ x: it, t: g.s.time }); if (b.told.length > 6) b.told.shift(); }
+  if (take && wc > 2) return { txt: hey + take + tail(), free: 1 };
+  if (ask1 && ask1.k !== 'taste') return { txt: hey + own(ask1.k as 'can' | 'are' | 'wh' | 'tell', ask1.x) + (ask1.k === 'tell' ? '' : tail()), free: 1 };
+  if (/^(can|could|do|does|did|are|is|will|would|should|have|has|am|may|shall)\b/.test(rest || n)) return { txt: hey + said('yn'), free: 1 }; if (/^(who|what|when|where|which|how)\b/.test(rest || n) || raw.trim().endsWith('?')) return { txt: hey + said('q') + tail(), free: 1 };
+  if (/[a-z]{2}/.test(n) && wc > 1) return { txt: hey + said('st') + tail(), free: 1 }; return { txt: said('huh'), free: 1 };
 }
 /** Who pays? The words closest before the number decide: "give me 100" against "I will give you 100". */
 function wantsIt(s: string, n: number, guess: boolean) { const t = s.slice(0, s.indexOf(' ' + n)), at = (r: RegExp) => { let i = -1; for (const m of t.matchAll(r)) i = m.index; return i; }, a = at(/\b(give|pay|send|lend) (me|us)\b|\b(demand|i want|we want|i need|we need|hand over|can i (have|get)|in return for your|for your)\b/g), b = at(/\b(give|pay|send|lend) (you|them)\b|\b(i will|i'll|we will|we'll|i can|we can) (give|pay|send|offer|add)\b|\b(offer|in exchange for|take|for)\b/g); return a < 0 && b < 0 ? guess : a > b; }

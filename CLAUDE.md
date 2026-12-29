@@ -30,3 +30,7 @@
 - Escape any name placed in `innerHTML`: save files can be shared.
 - Keep `base: './'` and make no outside requests, so the build works on portals and in iframes.
 - Before finishing: `npm run check` and `npm test` (a few minutes, runs in parallel; run nothing heavy beside it). After balance changes also run `npm run sim -- <seed> 30` for a few seeds and update BALANCE.md.
+
+## Leaders' talk
+- `talk()` colors `answer()` with the leader's bond (saved as `civ.bond`). Replies marked `free` are small talk and may be reworded by the language model; never mark a reply with a deal, threat or promise as free.
+- The model's text is filtered in `src/ai.ts` (`usable`). The download needs the player's click. Keep "Built with Llama" visible: the model's license asks for it.

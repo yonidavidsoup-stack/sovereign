@@ -85,3 +85,8 @@ Not tested: frame rate since the situation panel and council were added (interfa
 - Syncing is on: the storage address is in `.env.production`, checked with two real browsers (`scripts/devices.mjs`)
 - All icons drawn anew (`src/render/icons.ts`), framed so that nothing is cut off; bread for food
 - A tutorial in eight parts (`src/ui/tutor.tsx`), each part and step can be skipped; `scripts/tutor.mjs` plays it on a phone and a computer
+
+## Leaders with a real AI, and a natural coast
+- Leaders answer with the player's own words, keep steady opinions, remember things they were told, and change tone with rude, kind, joking or formal messages (`src/sim/persona.ts`, `src/data/tones.ts`).
+- Optional language model on the player's own device (`src/ai.ts`, WebLLM with Llama 3.2 1B, about 700 MB, off until switched on in the chat). It only rewords small talk; the rules decide all deals. Built-in answers are used when it is off, slow, or unsupported.
+- The shoreline no longer follows the steps of the province map: rounded coves, sloping beaches and see-through shallows (`src/render/terrain.ts`).
