@@ -1,9 +1,9 @@
-import * as THREE from 'three'; import { Batch } from './kit'; import { model } from './models';
+import * as THREE from 'three'; import { Batch, smokeMat } from './kit'; import { model } from './models';
 /** Explosions, muzzle flashes and smoke shared by the battle and world views. */
 interface P { x: number; y: number; z: number; t: number; d: number; s: number; k: 0 | 1 | 2; c: string; up: number }
 export class Fx {
   fire: Batch; smoke: Batch; ps: P[] = [];
-  constructor(scene: THREE.Scene) { this.fire = new Batch(model, new THREE.MeshBasicMaterial({ transparent: true, opacity: .92, depthWrite: false, toneMapped: false }), false); this.smoke = new Batch(model, new THREE.MeshLambertMaterial({ transparent: true, opacity: .5, depthWrite: false }), false); scene.add(this.fire, this.smoke); }
+  constructor(scene: THREE.Scene) { this.fire = new Batch(model, new THREE.MeshBasicMaterial({ transparent: true, opacity: .92, depthWrite: false, toneMapped: false }), false); this.smoke = new Batch(model, smokeMat(.75), false); scene.add(this.fire, this.smoke); }
   private add(x: number, y: number, z: number, d: number, s: number, k: 0 | 1 | 2, c: string, up = .8, t = 0) { if (this.ps.length < 420) this.ps.push({ x, y, z, t, d, s, k, c, up }); }
   puff(x: number, y: number, z: number, s = .5, c = '#e8e6e0', d = 1.8) { this.add(x, y, z, d, s, 1, c); }
   flash(x: number, y: number, z: number, s = .3) { this.add(x, y, z, .12, s, 0, '#ffd27a', 0); }

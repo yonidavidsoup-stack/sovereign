@@ -73,3 +73,7 @@ Not tested: frame rate since the situation panel and council were added (interfa
 - Attack or bargain by clicking a place, one card for war and march
 - Governors fixed: they stood idle 85% of the time because the first choice had no free plot and upgrades were never allowed in the first age
 - "Play on your phone" with a QR code
+- Leaders rebuilt: sculpted faces that blink, look at you, talk and show their mood
+- Soldiers, horses and elephants rebuilt, with metal that reflects the sky
+- Buildings with framed windows, plank doors, ridged roofs and glass that lights up at night
+- New finish for every menu; on a phone you now see the leader or unit above the panel

@@ -117,3 +117,43 @@ html{touch-action:pan-x pan-y;overscroll-behavior:none}.labels,.labels *{touch-a
 @media (prefers-reduced-motion:reduce){.pw.cardb,.gcard{animation:none}}
 .gov{display:flex;align-items:center;gap:10px;margin:4px 10px 6px;padding:8px 11px;border-radius:7px;border:1px solid #3a4a62;background:#18233470;text-align:left;color:inherit;font:inherit}.gov small{display:block;color:var(--mu)}.gov i{width:38px;height:21px;border-radius:11px;background:#33415a;position:relative;flex:none;transition:.15s}.gov i::after{content:'';position:absolute;left:3px;top:3px;width:15px;height:15px;border-radius:50%;background:#cfd8e6;transition:.15s}.gov.on{border-color:#6f9a5c}.gov.on i{background:#5d8f4a}.gov.on i::after{left:20px}
 .phonep{display:flex;gap:20px;align-items:flex-start;margin-top:12px}.ph .phonep{display:block}.lnk{background:none;border:0;padding:0;font:inherit;color:var(--ac2);text-decoration:underline;cursor:pointer}
+/* giving orders on a phone: a message must not catch the tap that was meant for the map */
+.toasts.thru .toast{pointer-events:none;opacity:.85}
+/* ---- finish: bronze corners, soft light from above, framed pictures ---- */
+:root{--br:color-mix(in srgb,var(--ac) 62%,#4a3a22);--hi:inset 0 1px 0 #ffffff1c}
+.pan,.modal{--k:color-mix(in srgb,var(--ac) 78%,#6a5230);background:
+ linear-gradient(var(--k) 0 0) 0 0/13px 2px no-repeat,linear-gradient(var(--k) 0 0) 0 0/2px 13px no-repeat,linear-gradient(var(--k) 0 0) 100% 0/13px 2px no-repeat,linear-gradient(var(--k) 0 0) 100% 0/2px 13px no-repeat,
+ linear-gradient(var(--k) 0 0) 0 100%/13px 2px no-repeat,linear-gradient(var(--k) 0 0) 0 100%/2px 13px no-repeat,linear-gradient(var(--k) 0 0) 100% 100%/13px 2px no-repeat,linear-gradient(var(--k) 0 0) 100% 100%/2px 13px no-repeat,
+ radial-gradient(120% 90px at 50% 0,color-mix(in srgb,var(--ac) 13%,transparent),transparent),linear-gradient(180deg,#1b2638f7,#101826f7);border:1px solid #3c4960;border-radius:4px;box-shadow:0 10px 30px #000a,inset 0 0 0 1px #0007,var(--hi)}
+.modal{box-shadow:0 24px 80px #000d,0 0 0 1px #000a,inset 0 0 60px #0006,var(--hi)}
+.modal h2{color:#fbf0d6;text-shadow:0 2px 6px #000a}.modal>h2::after,.card>h3::after,.sb section>h3::after{content:'';display:block;height:1px;margin-top:6px;background:linear-gradient(90deg,var(--br),transparent 85%)}
+.card{background:linear-gradient(180deg,#1c273a,#151e2d);border-color:#34435b;border-radius:6px;box-shadow:0 3px 12px #0006,var(--hi)}
+.scr:not(.clear){background:radial-gradient(1100px 420px at 50% -60px,color-mix(in srgb,var(--ac) 11%,transparent),transparent),radial-gradient(900px 600px at 100% 100%,#1c3350aa,transparent),#0d1420f8}
+.sh{background:linear-gradient(180deg,#1a2436cc,#121a28cc);border-bottom:1px solid var(--br);box-shadow:0 4px 14px #0006}.sh h2{color:#fbf0d6;text-shadow:0 2px 5px #0009;letter-spacing:.3px}
+.top{background:linear-gradient(180deg,#22304a,#141d2d 55%,#0e1522);border-bottom:2px solid var(--br);box-shadow:0 1px 0 #0009,0 5px 18px #000a,var(--hi)}
+.nav{background:linear-gradient(90deg,#172135f7,#111927ee);border-right:1px solid color-mix(in srgb,var(--br) 60%,#26324a);box-shadow:4px 0 16px #0007}
+.nav button{transition:background .15s,color .15s}.nav button .ic{transition:transform .15s,filter .15s}.nav button:hover .ic{transform:translateY(-2px) scale(1.07)}
+.nav button.on{background:linear-gradient(90deg,color-mix(in srgb,var(--ac) 38%,transparent),color-mix(in srgb,var(--ac) 7%,transparent));box-shadow:inset 3px 0 0 var(--ac),var(--hi)}.nav button.on .ic{filter:drop-shadow(0 0 7px var(--ac))}
+.btn{border-radius:5px;background:linear-gradient(180deg,#40526f,#2b3a54 52%,#223048);border-color:#5a6d8c;box-shadow:0 2px 5px #0007,inset 0 1px 0 #ffffff2e,inset 0 -1px 0 #0005;text-shadow:0 1px 1px #0008}
+.btn:hover{filter:brightness(1.14);box-shadow:0 4px 11px #0009,inset 0 1px 0 #ffffff3a}.btn:active{box-shadow:inset 0 2px 5px #0008}
+.btn.pri{background:linear-gradient(180deg,#ffe2a0,#e9b550 45%,#b97f22);border-color:#ffe9b8;box-shadow:0 2px 7px #0008,inset 0 1px 0 #fff9,inset 0 -2px 0 #8a5a1455;text-shadow:0 1px 0 #ffeec455}
+.btn.red{background:linear-gradient(180deg,#c9573f,#97331f 55%,#742413);border-color:#e58a70}.btn.gh{background:linear-gradient(180deg,#ffffff0b,#ffffff03);border-color:#4b5b77;box-shadow:none}.btn.on{background:linear-gradient(180deg,#5a4a26,#3a2f18)}.btn.off{box-shadow:none}
+.bi{background:linear-gradient(180deg,#202c40,#182233);border-color:#2b3950;border-radius:5px;transition:border-color .12s,background .12s,transform .12s;box-shadow:inset 0 1px 0 #ffffff0d}button.bi:hover{border-color:var(--br);background:linear-gradient(180deg,#2a3954,#1e2b40);transform:translateX(2px)}.bi.on{background:linear-gradient(180deg,#46391d,#2e2614);box-shadow:inset 3px 0 0 var(--ac)}
+.bi>.th,.card .th{background:radial-gradient(circle at 50% 40%,#33466599,#0d142200 72%);border-radius:6px}
+.bar{background:linear-gradient(180deg,#05080e,#121a28);box-shadow:inset 0 1px 2px #000c,0 1px 0 #ffffff12}.bar i{box-shadow:inset 0 1px 0 #ffffff66}
+.face{border-width:2px;box-shadow:0 0 0 2px #0b111c,0 0 0 3px var(--br),0 3px 9px #000a}
+.bub{background:linear-gradient(180deg,#2d3d58,#223049);border:1px solid #3b4d6c;box-shadow:0 2px 7px #0006}.bub.me{background:linear-gradient(180deg,#614d25,#453617);border-color:#8a6c34}
+.tip{border-color:var(--br);background:linear-gradient(180deg,#182236fa,#0c121efa)}.adv{border-radius:4px;background:linear-gradient(100deg,#1d2940f5,#121a28f5);box-shadow:0 5px 16px #0008,var(--hi)}.adv.u3{background:linear-gradient(100deg,#40211ff5,#1f1418f5)}
+.age{border-radius:4px;background:linear-gradient(180deg,color-mix(in srgb,var(--ac) 26%,#141d2d),color-mix(in srgb,var(--ac) 8%,#0e1522));box-shadow:inset 0 1px 0 #ffffff1f,0 2px 6px #0007}
+.toast{border-radius:4px;box-shadow:0 8px 24px #000b,var(--hi)}input,select{border-radius:5px}
+.mods{columns:300px;column-gap:26px}.mods>*{break-inside:avoid}
+@media (prefers-reduced-motion:reduce){.nav button:hover .ic,button.bi:hover{transform:none}}
+.tabs button{transition:background .12s,color .12s}.tabs button.on{background:linear-gradient(180deg,color-mix(in srgb,var(--ac) 34%,transparent),color-mix(in srgb,var(--ac) 12%,transparent));box-shadow:inset 0 -2px 0 var(--ac)}
+.card .mods{display:block;columns:210px;column-gap:26px}.top .id small{white-space:nowrap}
+/* an upright phone keeps a window open to see who you talk to, or the unit */
+.ph:not(.ls) .rp.see,.ph:not(.ls) .rp.wide.see{top:36%}
+.ph:not(.ls) .lp{height:64px}
+.ph.ls .lp:has(~ .see){right:54%!important;height:56px}.ph.ls .rp.see,.ph.ls .rp.wide.see{left:46%;top:0}
+.ph.ls .see .tabs button{padding:4px 11px}
+.ph .lp .bl>div:has(>.chips){display:flex;align-items:center;gap:8px;flex:none}.ph .lp .bl .chips{flex-wrap:nowrap;margin:0}.ph .lp .bl .chip{padding:2px 4px;gap:0;height:50px}.ph .lp .bl .chip .th{width:32px!important;height:32px!important}
+.ph .uc{display:none}

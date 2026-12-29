@@ -16,6 +16,7 @@
 - Haggling: rules in `src/sim/bargain.ts`, lines in `src/data/haggling.ts`, screen in `src/ui/bargain.tsx`. Only deals above `bigSum` can be haggled over; small ones stay one press.
 - Clicking anything foreign: `src/sim/strike.ts` plans the attack (it only reads), the command `assault` carries it out, `src/ui/strike.tsx` shows Attack and Bargain.
 - Powers, cards and adventures: `src/sim/fun.ts`, `src/data/cards.ts`, `src/ui/fun.tsx`. Look of the picture (sky, light, haze, focus): `src/render/post.ts`; grass: `grass.ts`. `mk(age)` and `look(time, distance)` in the console set up a scene.
+- People: faces, hair and bodies of leaders in `src/render/people.ts` (moving parts are tagged by limb number and driven by the `FACE` uniforms in `kit.ts`, from `alive()` in `showcase.ts`); soldiers, horses, weapons in `src/render/soldiers.ts`. `k.hi` / a `:h` model id is the close-up version. Phone panels with class `see` leave room for the model.
 - Helpers that run by themselves: `src/sim/helpers.ts`, carried out in `delegated` in `ai.ts`.
 - `vite build` writes `version.json`; `src/version.ts` compares it to notice a newer build. It asks only the game's own address.
 - Threats, pillage and sacking: `src/sim/plunder.ts`. Saving up and great works: `src/sim/plans.ts`.
